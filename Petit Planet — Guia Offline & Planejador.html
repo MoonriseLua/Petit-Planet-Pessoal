@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Petit Planet — Guia Offline &amp; Planejador</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --surface: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #58a6ff;
+      --purple: #a371f7;
+      --green: #3fb950;
+      --gold: #f2cc60;
+      --orange: #d29922;
+      --red: #f85149;
+      --radius: 12px;
+      --nav-h: 64px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(63, 185, 80, 0.6);
+    }
+
+    .brand-dot.offline {
+      background: var(--orange);
+      box-shadow: 0 0 8px rgba(210, 153, 34, 0.6);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clock-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .clock-pill strong { color: var(--blue); }
+
+    .sync-bar-wrap {
+      max-width: 960px;
+      margin: 8px auto 0;
+      display: none;
+    }
+
+    .sync-bar-wrap.active { display: block; }
+
+    .sync-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      transition: width 0.2s ease;
+    }
+
+    /* Main */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--nav-h) + 24px);
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .stat-val.green { color: var(--green); }
+    .stat-val.purple { color: var(--purple); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"], input[type="number"], select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      width: 100%;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: var(--blue);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
+    .btn.green { background: rgba(63, 185, 80, 0.16); border-color: var(--green); color: var(--green); }
+    .btn.purple { background: rgba(163, 113, 247, 0.16); border-color: var(--purple); color: var(--purple); }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.active {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .chip.green.active {
+      background: rgba(63, 185, 80, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .chip.purple.active {
+      background: rgba(163, 113, 247, 0.16);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .badge.blue { color: var(--blue); border-color: rgba(88, 166, 255, 0.4); background: rgba(88, 166, 255, 0.12); }
+    .badge.purple { color: var(--purple); border-color: rgba(163, 113, 247, 0.4); background: rgba(163, 113, 247, 0.12); }
+    .badge.green { color: var(--green); border-color: rgba(63, 185, 80, 0.4); background: rgba(63, 185, 80, 0.12); }
+    .badge.gold { color: var(--gold); border-color: rgba(242, 204, 96, 0.45); background: rgba(242, 204, 96, 0.12); }
+    .badge.warn { color: var(--orange); border-color: rgba(210, 153, 34, 0.45); background: rgba(210, 153, 34, 0.12); }
+
+    /* Alerts */
+    .alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .alert.warn {
+      border-color: rgba(210, 153, 34, 0.55);
+      background: rgba(210, 153, 34, 0.1);
+    }
+
+    .alert.green {
+      border-color: rgba(63, 185, 80, 0.55);
+      background: rgba(63, 185, 80, 0.1);
+    }
+
+    .alert.purple {
+      border-color: rgba(163, 113, 247, 0.55);
+      background: rgba(163, 113, 247, 0.1);
+    }
+
+    /* Collection Items */
+    .item-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .item-card.done {
+      border-color: rgba(63, 185, 80, 0.45);
+    }
+
+    .item-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toggle-btn.on-col {
+      background: rgba(88, 166, 255, 0.18);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .toggle-btn.on-mus {
+      background: rgba(63, 185, 80, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Farm Grid */
+    .farm-grid-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .farm-grid {
+      display: grid;
+      gap: 4px;
+      width: max-content;
+      margin: 8px auto;
+    }
+
+    .farm-cell {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.05;
+      padding: 2px;
+    }
+
+    .farm-cell.sprout {
+      border-style: dashed;
+      border-color: var(--purple);
+      background: rgba(163, 113, 247, 0.12);
+      color: var(--purple);
+    }
+
+    .farm-cell.scarecrow {
+      border-color: var(--gold);
+      background: rgba(242, 204, 96, 0.18);
+      color: var(--gold);
+    }
+
+    .farm-cell.empty {
+      opacity: 0.35;
+    }
+
+    /* Flower 5x5 Bed */
+    .flower-bed {
+      display: grid;
+      grid-template-columns: repeat(5, 52px);
+      gap: 6px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .flower-tile {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px;
+    }
+
+    .flower-tile.sprout {
+      border-style: dashed;
+      border-color: var(--green);
+      background: rgba(63, 185, 80, 0.12);
+      color: var(--green);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    .combo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Neighbor list */
+    .neighbor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 6px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    td.num, th.num { text-align: right; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: rgba(22, 27, 34, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--blue); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 14px);
+      transform: translateX(-50%);
+      background: #21262d;
+      border: 1px solid var(--blue);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span id="netDot" class="brand-dot" title="Status da conexão"></span>
+        <span class="brand-title">Petit Planet — Guia Offline</span>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap;">
+        <span id="serverClockPill" class="clock-pill">--:--</span>
+        <button id="btnSyncTop" class="btn sm primary" type="button">Sincronizar</button>
+      </div>
+    </div>
+    <div id="syncBarWrap" class="sync-bar-wrap">
+      <div class="sync-meta">
+        <span id="syncLabel">Preparando sincronização...</span>
+        <span id="syncCount">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="syncFill" class="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ABA 1: COLEÇÃO (OMNIDEX + MUSEU) -->
+    <section id="tab-collection" class="tab-view active">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="statCollection" class="stat-val">0/0</div>
+          <div class="stat-lbl">Omnidex (Coleção)</div>
+        </div>
+        <div class="stat-box">
+          <div id="statMuseum" class="stat-val green">0/0</div>
+          <div class="stat-lbl">Doados ao Museu</div>
+        </div>
+        <div class="stat-box">
+          <div id="statUnlocked" class="stat-val purple">0</div>
+          <div class="stat-lbl">Desbloqueáveis hoje</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field" style="margin-bottom:8px;">
+          <input id="searchInput" type="text" placeholder="Buscar peixe, inseto, cultivo, receita ou móvel..." />
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="filterMode">
+            <option value="unlockable" selected>Apenas desbloqueáveis hoje</option>
+            <option value="now">Disponível AGORA (horário servidor)</option>
+            <option value="missing_museum">Faltam no Museu</option>
+            <option value="missing_collection">Faltam na Coleção</option>
+            <option value="completed">Já concluídos</option>
+            <option value="all">Mostrar tudo</option>
+          </select>
+          <select id="categoryFilter">
+            <option value="all">Todas as categorias</option>
+            <option value="fish">Peixes (Museu)</option>
+            <option value="bugs">Insetos (Museu)</option>
+            <option value="beach-creatures">Achados Costeiros (Museu)</option>
+            <option value="crops">Cultivos</option>
+            <option value="recipes">Receitas</option>
+            <option value="furniture">Móveis</option>
+          </select>
+        </div>
+        <div class="muted">
+          Regra automática: marcar <strong>Museu</strong> marca <strong>Coleção</strong> automaticamente; desmarcar <strong>Coleção</strong> limpa <strong>Museu</strong>.
+        </div>
+      </div>
+
+      <div id="collectionList" class="item-list"></div>
+    </section>
+
+    <!-- ABA 2: MEU PLANETA -->
+    <section id="tab-planet" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>Relógio do Servidor &amp; Planeta Inicial</span>
+          <span id="resetCountdownBadge" class="badge blue">Reset em --:--</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="serverSelect">Servidor</label>
+            <select id="serverSelect">
+              <option value="-5">América (UTC-5)</option>
+              <option value="1">Europa (UTC+1)</option>
+              <option value="8">Ásia / TW / HK / MO (UTC+8)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="planetSelect">Planeta Inicial</label>
+            <select id="planetSelect">
+              <option value="hexia">Hexia (Shiitake &amp; Ameixa)</option>
+              <option value="taffeh">Taffeh (Enoki &amp; Manga)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Árvore Luca (Luca Arbor)</span>
+          <span id="lucaBadge" class="badge green">Nv. 1 • 20 lotes</span>
+        </div>
+        <div class="field">
+          <label for="lucaRange">Nível atual da Árvore Luca (1 a 40)</label>
+          <input id="lucaRange" type="range" min="1" max="40" value="1" />
+        </div>
+        <div id="lucaUnlocks" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Habilidades (Life Skills / Loomix Footprints)</span></div>
+        <div class="grid-2" id="skillsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Vizinhos Desbloqueados &amp; Amizade</span>
+          <span id="neighborsCountBadge" class="badge purple">0/10</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">Toque no nome para marcar como desbloqueado e ajuste o nível de amizade (1 a 8).</div>
+        <div id="neighborsChips" class="chips" style="margin-bottom:10px;"></div>
+        <div id="neighborsFriendshipList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Offline, Sincronização &amp; Backup</span></div>
+        <div class="muted" style="margin-bottom:10px;">
+          Fonte de dados: API aberta Miracle Parade (<code>api.miracleparade.com/v1</code>, licença PolyForm Noncommercial 1.0.0). Todas as imagens são salvas em cache local no Service Worker.
+        </div>
+        <div class="row">
+          <button id="btnSyncPlanet" class="btn primary" type="button">Sincronizar &amp; Cache</button>
+          <button id="btnExport" class="btn green" type="button">Exportar Backup (.json)</button>
+          <button id="btnImport" class="btn purple" type="button">Importar Backup (.json)</button>
+          <input id="importFile" type="file" accept="application/json,.json" style="display:none;" />
+        </div>
+        <div id="lastSyncInfo" class="muted" style="margin-top:8px;">Ainda não sincronizado com a API (usando catálogo offline embutido).</div>
+      </div>
+    </section>
+
+    <!-- ABA 3: FAZENDA -->
+    <section id="tab-farm" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>Gerador Automático de Layout da Fazenda</span>
+          <span id="farmPlotsBadge" class="badge green">20 lotes livres</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="flowerReserveInput">Lotes reservados para flores</label>
+            <input id="flowerReserveInput" type="number" min="0" max="90" value="0" />
+          </div>
+          <div class="field">
+            <label for="farmGoalSelect">Objetivo do plantio</label>
+            <select id="farmGoalSelect">
+              <option value="plump">Maximizar Plump (Rechonchuda)</option>
+              <option value="strange">Maximizar Strange (Estranha)</option>
+              <option value="dreamcrown">Dreamcrown (Coroa dos Sonhos)</option>
+              <option value="balanced">Equilibrado (50% Plump / 50% Strange)</option>
+            </select>
+          </div>
+        </div>
+        <label class="row" style="font-size:12px;color:var(--muted);margin-bottom:10px;cursor:pointer;">
+          <input id="scarecrowToggle" type="checkbox" checked />
+          Posicionar espantalhos automaticamente (alcance de 30 blocos)
+        </label>
+        <div class="field">
+          <label>Sementes disponíveis na bolsa (desbloqueadas no seu nível)</label>
+          <div id="seedPickerChips" class="chips"></div>
+        </div>
+        <div id="dreamcrownAlert"></div>
+        <button id="btnGenFarm" class="btn primary" type="button" style="width:100%;">Gerar Layout da Fazenda</button>
+      </div>
+
+      <div id="farmOutputCard" class="card" style="display:none;">
+        <div class="card-title">
+          <span id="farmOutputTitle">Layout Sugerido</span>
+          <span id="farmOutputMeta" class="badge blue"></span>
+        </div>
+        <div id="farmLegend" class="chips" style="margin-bottom:8px;"></div>
+        <div class="farm-grid-wrap">
+          <div id="farmGrid" class="farm-grid"></div>
+        </div>
+        <div id="farmNotes" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: FLORES -->
+    <section id="tab-flowers" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>Planejador de Cruzamento de Flores</span>
+          <span class="badge purple">14 espécies</span>
+        </div>
+        <div class="field">
+          <label for="flowerSpeciesSelect">Espécie da flor</label>
+          <select id="flowerSpeciesSelect"></select>
+        </div>
+        <div class="field">
+          <label>Cores que você já possui (toque para marcar)</label>
+          <div id="flowerOwnedChips" class="chips"></div>
+        </div>
+        <div id="flowerSpeciesNote" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Cruzamentos Possíveis Agora</span>
+          <span id="flowerCombosCount" class="badge green">0</span>
+        </div>
+        <div id="flowerCombosList"></div>
+      </div>
+
+      <div id="flowerBedCard" class="card" style="display:none;">
+        <div class="card-title">
+          <span id="flowerBedTitle">Canteiro 5x5</span>
+          <span id="flowerBedRarity" class="badge gold"></span>
+        </div>
+        <div id="flowerBedContainer"></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: COMO GANHAR DINDIN? -->
+    <section id="tab-money" class="tab-view">
+      <div id="moneyTipsContainer"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-btn active" data-tab="collection" type="button"><span class="ico">📖</span><span>Coleção</span></button>
+    <button class="nav-btn" data-tab="planet" type="button"><span class="ico">🪐</span><span>Planeta</span></button>
+    <button class="nav-btn" data-tab="farm" type="button"><span class="ico">🌱</span><span>Fazenda</span></button>
+    <button class="nav-btn" data-tab="flowers" type="button"><span class="ico">🌸</span><span>Flores</span></button>
+    <button class="nav-btn" data-tab="money" type="button"><span class="ico">💰</span><span>Dindin</span></button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const API_BASE = 'https://api.miracleparade.com/v1';
+      const API_ENDPOINTS = [
+        { path: '/fish', category: 'fish' },
+        { path: '/bugs', category: 'bugs' },
+        { path: '/beach-creatures', category: 'beach-creatures' },
+        { path: '/creatures', category: 'beach-creatures' },
+        { path: '/crops', category: 'crops' },
+        { path: '/recipes', category: 'recipes' },
+        { path: '/furniture', category: 'furniture' },
+        { path: '/items', category: 'items' }
+      ];
+
+      const DONATABLE_CATEGORIES = new Set(['fish', 'bugs', 'beach-creatures', 'creatures']);
+
+      const SKILLS_META = [
+        { key: 'farming', label: 'Cultivo (Farming)' },
+        { key: 'cooking', label: 'Culinária (Cooking)' },
+        { key: 'crafting', label: 'Marcenaria (Crafting)' },
+        { key: 'fishing', label: 'Pesca (Fishing)' },
+        { key: 'bugCatching', label: 'Captura de Insetos' },
+        { key: 'beachcombing', label: 'Coleta Costeira' }
+      ];
+
+      const NEIGHBORS_META = [
+        { id: 'Isaki', gift: 'Besouros raros e pratos de fruta' },
+        { id: 'Medowlyn', gift: 'Flores híbridas e chás florais' },
+        { id: 'Yunguo', gift: 'Cultivos Plump/Strange e pratos caseiros' },
+        { id: 'Frostia', gift: 'Flores de neve e bebidas geladas' },
+        { id: 'Dorjelang', gift: 'Chás, cogumelos e móveis rústicos' },
+        { id: 'Mors', gift: 'Espécimes raros e itens de coleção' },
+        { id: 'Mobai', gift: 'Doces, bolos e presentes comunitários' },
+        { id: 'Glenn', gift: 'Produtos frescos e itens de alto valor' },
+        { id: 'Eshe', gift: 'Achados costeiros e pratos de frutos do mar' },
+        { id: 'Ms. Snow', gift: 'Sobremesas delicadas e flores claras' }
+      ];
+
+      const COLOR_HEX = {
+        'Branca': '#f0f6fc',
+        'Amarela': '#f2cc60',
+        'Teal': '#2dd4bf',
+        'Rosa Pastel (Champagne)': '#f9a8d4',
+        'Rosa Pastel': '#f9a8d4',
+        'Champagne': '#f3e5ab',
+        'Lima': '#84cc16',
+        'Violeta': '#a855f7',
+        'Amarelo Dourado': '#eab308',
+        'Malva': '#c084fc',
+        'Veludo Negro': '#27272a',
+        'Rosa': '#fb7185',
+        'Azul': '#3b82f6',
+        'Creme': '#fef3c7',
+        'Vermelha': '#ef4444',
+        'Verde': '#22c55e',
+        'Tangerina': '#f97316',
+        'Roxa': '#9333ea',
+        'Blush': '#fda4af',
+        'Russet': '#9a3412',
+        'Pôr do Sol': '#fb923c',
+        'Laranja': '#fb923c',
+        'Canário': '#fde047',
+        'Coral': '#f87171',
+        'Azul Céu': '#38bdf8',
+        'Rosa-Chá': '#f472b6',
+        'Starlace': '#fde68a',
+        'Branco Gélido': '#e0f2fe',
+        'Ametista': '#9333ea',
+        'Azul e Branco': '#93c5fd',
+        'Azul Bebê': '#7dd3fc',
+        'Fúcsia': '#ec4899',
+        'Alpenglow': '#fda4af',
+        'Amberglow': '#f59e0b',
+        'Açafrão': '#f59e0b',
+        'Ouro Jade': '#a3e635',
+        'Prímula': '#fef08a',
+        'Crepúsculo': '#6366f1',
+        'Dusty': '#a78bfa',
+        'Nightstar': '#312e81'
+      };
+
+      const FLOWER_MATRIX = {
+        daisy: {
+          name: 'Margarida (Daisy)',
+          source: 'Loja do Glenn (2 Dough)',
+          base: ['Branca', 'Amarela', 'Teal'],
+          combos: [
+            { p1: 'Branca', p2: 'Amarela', result: 'Rosa Pastel (Champagne)', rarity: 'Azul' },
+            { p1: 'Teal', p2: 'Teal', result: 'Lima', rarity: 'Azul' },
+            { p1: 'Rosa Pastel (Champagne)', p2: 'Lima', result: 'Violeta', rarity: 'Roxo' }
+          ]
+        },
+        lily: {
+          name: 'Lírio (Lily)',
+          source: 'Loja de Sementes / Planeta Hexia',
+          base: ['Branca', 'Amarela', 'Teal'],
+          combos: [
+            { p1: 'Branca', p2: 'Amarela', result: 'Amarelo Dourado', rarity: 'Azul' },
+            { p1: 'Teal', p2: 'Teal', result: 'Malva', rarity: 'Azul' },
+            { p1: 'Malva', p2: 'Malva', result: 'Veludo Negro', rarity: 'Roxo' }
+          ]
+        },
+        mooncycle_rose: {
+          name: 'Rosa Ciclo-Lunar (Mooncycle Rose)',
+          source: 'Loja do Glenn (2 Dough)',
+          base: ['Rosa', 'Azul', 'Teal'],
+          combos: [
+            { p1: 'Rosa', p2: 'Azul', result: 'Malva', rarity: 'Azul' },
+            { p1: 'Teal', p2: 'Teal', result: 'Creme', rarity: 'Azul' },
+            { p1: 'Malva', p2: 'Malva', result: 'Veludo Negro', rarity: 'Roxo' }
+          ]
+        },
+        sunflower: {
+          name: 'Girassol (Sunflower)',
+          source: 'Loja de Sementes',
+          base: ['Amarela', 'Vermelha', 'Verde'],
+          combos: [
+            { p1: 'Amarela', p2: 'Vermelha', result: 'Tangerina', rarity: 'Azul' },
+            { p1: 'Verde', p2: 'Verde', result: 'Creme', rarity: 'Azul' },
+            { p1: 'Tangerina', p2: 'Creme', result: 'Rosa Pastel', rarity: 'Roxo' }
+          ]
+        },
+        bellflower: {
+          name: 'Campânula (Bellflower)',
+          source: 'Ilhotas (Waterwheel, Snowspring)',
+          base: ['Branca', 'Teal', 'Amarela'],
+          combos: [
+            { p1: 'Branca', p2: 'Branca', result: 'Coral', rarity: 'Azul' },
+            { p1: 'Amarela', p2: 'Teal', result: 'Azul Céu', rarity: 'Azul' },
+            { p1: 'Coral', p2: 'Amarela', result: 'Rosa-Chá', rarity: 'Roxo' },
+            { p1: 'Azul Céu', p2: 'Rosa-Chá', result: 'Starlace', rarity: 'Ouro' }
+          ]
+        },
+        amaryllis: {
+          name: 'Amarílis (Amaryllis)',
+          source: 'Loja de Sementes',
+          base: ['Branca', 'Vermelha', 'Laranja'],
+          combos: [
+            { p1: 'Branca', p2: 'Vermelha', result: 'Blush', rarity: 'Azul' },
+            { p1: 'Laranja', p2: 'Laranja', result: 'Canário', rarity: 'Azul' },
+            { p1: 'Canário', p2: 'Canário', result: 'Lima', rarity: 'Roxo' }
+          ]
+        },
+        king_protea: {
+          name: 'Prótea-Rei (King Protea)',
+          source: 'Loja de Sementes',
+          base: ['Branca', 'Roxa', 'Vermelha'],
+          combos: [
+            { p1: 'Branca', p2: 'Roxa', result: 'Blush', rarity: 'Azul' },
+            { p1: 'Vermelha', p2: 'Vermelha', result: 'Russet', rarity: 'Azul' },
+            { p1: 'Russet', p2: 'Russet', result: 'Pôr do Sol', rarity: 'Roxo' }
+          ]
+        },
+        winter_adonis: {
+          name: 'Adônis-de-Inverno (Winter Adonis)',
+          source: 'Ilhotas de Neve (Snowtide, Pinespring)',
+          base: ['Branca', 'Laranja', 'Vermelha'],
+          combos: [
+            { p1: 'Branca', p2: 'Laranja', result: 'Creme', rarity: 'Azul' },
+            { p1: 'Branca', p2: 'Vermelha', result: 'Blush', rarity: 'Azul' },
+            { p1: 'Branca', p2: 'Creme', result: 'Azul Céu', rarity: 'Roxo' },
+            { p1: 'Branca', p2: 'Azul Céu', result: 'Branco Gélido', rarity: 'Ouro' }
+          ]
+        },
+        dwarf_dahlia: {
+          name: 'Dália Anã (Dwarf Dahlia)',
+          source: 'Ilhotas (Little Pond, Twin Beach)',
+          base: ['Amarela', 'Laranja', 'Teal'],
+          combos: [
+            { p1: 'Amarela', p2: 'Laranja', result: 'Rosa Pastel', rarity: 'Azul' },
+            { p1: 'Amarela', p2: 'Teal', result: 'Creme', rarity: 'Azul' },
+            { p1: 'Creme', p2: 'Rosa Pastel', result: 'Blush', rarity: 'Roxo' },
+            { p1: 'Rosa Pastel', p2: 'Rosa Pastel', result: 'Ametista', rarity: 'Roxo' }
+          ]
+        },
+        agapanthus: {
+          name: 'Agapanto (Agapanthus)',
+          source: 'Ilhotas (Evenbuzz, Blue Cave)',
+          base: ['Branca', 'Azul', 'Roxa'],
+          combos: [
+            { p1: 'Branca', p2: 'Azul', result: 'Azul e Branco', rarity: 'Azul' },
+            { p1: 'Branca', p2: 'Roxa', result: 'Blush', rarity: 'Azul' },
+            { p1: 'Branca', p2: 'Azul e Branco', result: 'Azul Bebê', rarity: 'Roxo' },
+            { p1: 'Roxa', p2: 'Blush', result: 'Veludo Negro', rarity: 'Roxo' }
+          ]
+        },
+        moss_rose: {
+          name: 'Onze-Horas (Moss Rose)',
+          source: 'Ilhotas (Little Jar, Orevale)',
+          base: ['Branca', 'Roxa', 'Amarela'],
+          combos: [
+            { p1: 'Branca', p2: 'Roxa', result: 'Fúcsia', rarity: 'Azul' },
+            { p1: 'Roxa', p2: 'Amarela', result: 'Tangerina', rarity: 'Azul' },
+            { p1: 'Fúcsia', p2: 'Branca', result: 'Blush', rarity: 'Roxo' },
+            { p1: 'Blush', p2: 'Blush', result: 'Alpenglow', rarity: 'Ouro' },
+            { p1: 'Blush', p2: 'Amarela', result: 'Amberglow', rarity: 'Ouro' }
+          ]
+        },
+        canna: {
+          name: 'Canna',
+          source: 'Ilhotas (Cascade, Night Market)',
+          base: ['Laranja', 'Vermelha', 'Amarela'],
+          combos: [
+            { p1: 'Laranja', p2: 'Vermelha', result: 'Blush', rarity: 'Azul' },
+            { p1: 'Amarela', p2: 'Amarela', result: 'Açafrão', rarity: 'Azul' },
+            { p1: 'Açafrão', p2: 'Açafrão', result: 'Ouro Jade', rarity: 'Roxo' },
+            { p1: 'Ouro Jade', p2: 'Blush', result: 'Champagne', rarity: 'Ouro' }
+          ]
+        },
+        stock: {
+          name: 'Goivo (Stock)',
+          source: 'Ilhotas (Cabin, Reef)',
+          base: ['Rosa', 'Roxa', 'Teal'],
+          combos: [
+            { p1: 'Rosa', p2: 'Roxa', result: 'Fúcsia', rarity: 'Azul' },
+            { p1: 'Rosa', p2: 'Teal', result: 'Prímula', rarity: 'Azul' },
+            { p1: 'Fúcsia', p2: 'Roxa', result: 'Crepúsculo', rarity: 'Roxo' },
+            { p1: 'Crepúsculo', p2: 'Crepúsculo', result: 'Dusty', rarity: 'Ouro' },
+            { p1: 'Crepúsculo', p2: 'Prímula', result: 'Nightstar', rarity: 'Ouro' }
+          ]
+        },
+        petunia: {
+          name: 'Petúnia (Petunia)',
+          source: 'Loja de Sementes (sem híbridos confirmados na v1.0)',
+          base: ['Branca', 'Vermelha', 'Roxa'],
+          combos: []
+        }
+      };
+
+      // Catálogo inicial offline embutido (atualizado automaticamente pela API quando online)
+      const FALLBACK_ITEMS = [
+        // Peixes
+        { id: 'fish_carpa_dourada', name: 'Carpa Dourada', category: 'fish', icon: '🐟', location: 'Praia / Lagoa', time: '06:00-18:00', weather: 'Qualquer', lucaReq: 1, skillReq: { fishing: 1 }, sellPrice: 18 },
+        { id: 'fish_sardinha_prata', name: 'Sardinha Prateada', category: 'fish', icon: '🐟', location: 'Praia', time: '00:00-24:00', weather: 'Qualquer', lucaReq: 1, skillReq: { fishing: 1 }, sellPrice: 12 },
+        { id: 'fish_truta_prados', name: 'Truta dos Prados', category: 'fish', icon: '🐠', location: 'Prados', time: '06:00-20:00', weather: 'Qualquer', lucaReq: 4, skillReq: { fishing: 2 }, sellPrice: 28 },
+        { id: 'fish_peixe_chuva', name: 'Peixe-Gota Azul', category: 'fish', icon: '🐡', location: 'Praia', time: '00:00-24:00', weather: 'Chuva', lucaReq: 5, skillReq: { fishing: 3 }, sellPrice: 45 },
+        { id: 'fish_salmao_montanha', name: 'Salmão da Montanha', category: 'fish', icon: '🐟', location: 'Montanha', time: '05:00-19:00', weather: 'Qualquer', lucaReq: 13, skillReq: { fishing: 5 }, sellPrice: 68 },
+        { id: 'fish_estelar', name: 'Peixe-Cometa', category: 'fish', icon: '✨', location: 'Praia', time: '19:00-05:00', weather: 'Chuva de Meteoros', lucaReq: 23, skillReq: { fishing: 7 }, sellPrice: 140 },
+
+        // Insetos
+        { id: 'bug_borboleta_branca', name: 'Borboleta Branca', category: 'bugs', icon: '🦋', location: 'Praia / Planície', time: '06:00-18:00', weather: 'Sol', lucaReq: 1, skillReq: { bugCatching: 1 }, sellPrice: 10 },
+        { id: 'bug_joaninha_rubi', name: 'Joaninha Rubi', category: 'bugs', icon: '🐞', location: 'Prados', time: '07:00-17:00', weather: 'Qualquer', lucaReq: 4, skillReq: { bugCatching: 2 }, sellPrice: 22 },
+        { id: 'bug_vagalume_lua', name: 'Vagalume Lunar', category: 'bugs', icon: '🪲', location: 'Prados', time: '19:00-05:00', weather: 'Qualquer', lucaReq: 4, skillReq: { bugCatching: 2 }, sellPrice: 34 },
+        { id: 'bug_besouro_chifre', name: 'Besouro-Rinoceronte', category: 'bugs', icon: '🪲', location: 'Montanha', time: '18:00-06:00', weather: 'Qualquer', lucaReq: 13, skillReq: { bugCatching: 4 }, sellPrice: 75 },
+        { id: 'bug_mariposa_meteoro', name: 'Mariposa Estelar', category: 'bugs', icon: '🦋', location: 'Montanha', time: '20:00-04:00', weather: 'Chuva de Meteoros', lucaReq: 23, skillReq: { bugCatching: 6 }, sellPrice: 125 },
+
+        // Achados Costeiros
+        { id: 'beach_concha_perola', name: 'Concha Perolada', category: 'beach-creatures', icon: '🐚', location: 'Praia', time: '00:00-24:00', weather: 'Qualquer', lucaReq: 1, skillReq: { beachcombing: 1 }, sellPrice: 15 },
+        { id: 'beach_caranguejo_areia', name: 'Caranguejo-da-Areia', category: 'beach-creatures', icon: '🦀', location: 'Praia', time: '06:00-22:00', weather: 'Qualquer', lucaReq: 1, skillReq: { beachcombing: 1 }, sellPrice: 20 },
+        { id: 'beach_estrela_mar', name: 'Estrela-do-Mar Coral', category: 'beach-creatures', icon: '⭐', location: 'Praia', time: '18:00-06:00', weather: 'Qualquer', lucaReq: 2, skillReq: { beachcombing: 2 }, sellPrice: 32 },
+        { id: 'beach_lagosta_real', name: 'Lagosta Real', category: 'beach-creatures', icon: '🦞', location: 'Praia', time: '19:00-05:00', weather: 'Chuva', lucaReq: 5, skillReq: { beachcombing: 4 }, sellPrice: 85 },
+
+        // Cultivos
+        { id: 'crop_tomate', name: 'Tomate', short: 'TOM', color: '#ef4444', category: 'crops', icon: '🍅', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 2, sellPrice: 24, plumpPrice: 50, strangePrice: 50, dreamcrownPrice: 300 },
+        { id: 'crop_trigo', name: 'Trigo', short: 'TRI', color: '#eab308', category: 'crops', icon: '🌾', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 4, sellPrice: 26, plumpPrice: 54, strangePrice: 58, dreamcrownPrice: 310 },
+        { id: 'crop_cenoura', name: 'Cenoura', short: 'CEN', color: '#f97316', category: 'crops', icon: '🥕', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 3, sellPrice: 22, plumpPrice: 46, strangePrice: 48, dreamcrownPrice: 280 },
+        { id: 'crop_arroz', name: 'Arroz', short: 'ARR', color: '#d1d5db', category: 'crops', icon: '🍚', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 4, sellPrice: 28, plumpPrice: 58, strangePrice: 60, dreamcrownPrice: 320 },
+        { id: 'crop_nabo', name: 'Nabo', short: 'NAB', color: '#a3e635', category: 'crops', icon: '🥬', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 3, sellPrice: 20, plumpPrice: 42, strangePrice: 44, dreamcrownPrice: 260 },
+        { id: 'crop_morango', name: 'Morango', short: 'MOR', color: '#f43f5e', category: 'crops', icon: '🍓', lucaReq: 4, skillReq: { farming: 2 }, seedCost: 8, sellPrice: 44, plumpPrice: 92, strangePrice: 96, dreamcrownPrice: 480 },
+        { id: 'crop_milho', name: 'Milho Dourado', short: 'MIL', color: '#facc15', category: 'crops', icon: '🌽', lucaReq: 4, skillReq: { farming: 2 }, seedCost: 6, sellPrice: 36, plumpPrice: 76, strangePrice: 80, dreamcrownPrice: 420 },
+        { id: 'crop_abobora', name: 'Abóbora', short: 'ABO', color: '#ea580c', category: 'crops', icon: '🎃', lucaReq: 8, skillReq: { farming: 3 }, seedCost: 12, sellPrice: 70, plumpPrice: 145, strangePrice: 155, dreamcrownPrice: 720 },
+        { id: 'crop_melao', name: 'Melão Doce', short: 'MEL', color: '#34d399', category: 'crops', icon: '🍈', lucaReq: 11, skillReq: { farming: 4 }, seedCost: 14, sellPrice: 80, plumpPrice: 168, strangePrice: 176, dreamcrownPrice: 820 },
+        { id: 'crop_carambola', name: 'Carambola Estelar', short: 'CAR', color: '#c084fc', category: 'crops', icon: '⭐', lucaReq: 16, skillReq: { farming: 6 }, seedCost: 18, sellPrice: 112, plumpPrice: 235, strangePrice: 250, dreamcrownPrice: 1150 },
+
+        // Receitas
+        { id: 'rec_sopa_cogumelo', name: 'Sopa de Cogumelos', category: 'recipes', icon: '🍲', lucaReq: 1, skillReq: { cooking: 1 }, ingredientCost: 4, sellPrice: 12, ingredients: '2x Cogumelo' },
+        { id: 'rec_bolo_trigo', name: 'Bolo de Trigo Assado', category: 'recipes', icon: '🍞', lucaReq: 1, skillReq: { cooking: 1 }, ingredientCost: 10, sellPrice: 28, ingredients: 'Trigo + Fruta' },
+        { id: 'rec_caldo_peixe', name: 'Caldo de Cogumelo e Peixe', category: 'recipes', icon: '🥣', lucaReq: 1, skillReq: { cooking: 2 }, ingredientCost: 14, sellPrice: 36, ingredients: 'Cogumelo + Peixe' },
+        { id: 'rec_pizza_jardim', name: 'Pizza Fresca do Jardim', category: 'recipes', icon: '🍕', lucaReq: 4, skillReq: { cooking: 3 }, ingredientCost: 26, sellPrice: 68, ingredients: 'Trigo + Tomate + Vegetal' },
+        { id: 'rec_torta_morango', name: 'Torta de Morango', category: 'recipes', icon: '🍰', lucaReq: 4, skillReq: { cooking: 4 }, ingredientCost: 34, sellPrice: 92, ingredients: 'Morango + Trigo' },
+        { id: 'rec_prato_marisco', name: 'Travessa de Frutos do Mar', category: 'recipes', icon: '🦞', lucaReq: 13, skillReq: { cooking: 8 }, ingredientCost: 95, sellPrice: 220, ingredients: 'Lagosta + Cogumelo + Caranguejo + Concha' },
+
+        // Móveis
+        { id: 'furn_vaso_margarida', name: 'Vaso de Margarida', category: 'furniture', icon: '🪴', lucaReq: 1, skillReq: { crafting: 1 }, sellPrice: 18 },
+        { id: 'furn_banco_madeira', name: 'Banco de Jardim Rústico', category: 'furniture', icon: '🪑', lucaReq: 2, skillReq: { crafting: 2 }, sellPrice: 35 },
+        { id: 'furn_lanterna_lunar', name: 'Lanterna Ciclo-Lunar', category: 'furniture', icon: '🏮', lucaReq: 8, skillReq: { crafting: 4 }, sellPrice: 72 }
+      ];
+
+      // Estado padrão do perfil
+      const DEFAULT_PROFILE = {
+        serverOffset: -5,
+        planet: 'hexia',
+        lucaLevel: 1,
+        skills: {
+          farming: 1,
+          cooking: 1,
+          crafting: 1,
+          fishing: 1,
+          bugCatching: 1,
+          beachcombing: 1
+        },
+        neighbors: {
+          Yunguo: { unlocked: true, level: 1 },
+          Mobai: { unlocked: true, level: 1 },
+          Glenn: { unlocked: true, level: 1 }
+        },
+        flowerReserve: 0,
+        ownedFlowers: {
+          daisy: ['Branca', 'Amarela']
+        },
+        lastSync: null
+      };
+
+      let db = null;
+      let profile = structuredClone(DEFAULT_PROFILE);
+      let progressMap = {}; // { [itemId]: { collection: bool, museum: bool } }
+      let catalogItems = [];
+      let selectedSeeds = new Set(['crop_tomate', 'crop_cenoura']);
+      let activeFlowerSpecies = 'daisy';
+
+      // === IndexedDB ('PetitPlanetOfflineDB' com stores 'kv' e 'items') ===
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('PetitPlanetOfflineDB', 1);
+          req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+            if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function kvGet(key) {
+        return new Promise((resolve) => {
+          if (!db) return resolve(null);
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      function kvSet(key, value) {
+        return new Promise((resolve) => {
+          if (!db) return resolve();
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      function getAllStoredItems() {
+        return new Promise((resolve) => {
+          if (!db) return resolve([]);
+          const tx = db.transaction('items', 'readonly');
+          const req = tx.objectStore('items').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      function putItemsBulk(items) {
+        return new Promise((resolve) => {
+          if (!db) return resolve();
+          const tx = db.transaction('items', 'readwrite');
+          const store = tx.objectStore('items');
+          for (const item of items) {
+            store.put(item);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      // === Regra Matemática de Lotes da Árvore Luca (Corrigida) ===
+      function getMaxPlotsByLuca(lvl) {
+        const level = Math.max(1, Math.min(40, Number(lvl) || 1));
+        if (level === 1) return 20;
+        let plots = 35;
+        const milestones = [3, 6, 8, 11, 16, 18, 21, 22, 26, 27, 29];
+        for (const m of milestones) {
+          if (level >= m) plots += 5;
+        }
+        return Math.min(90, plots);
+      }
+
+      // === Relógio do Servidor & Reset 06:00 ===
+      function getServerNow() {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        return new Date(utcMs + Number(profile.serverOffset) * 3600000);
+      }
+
+      function getResetCountdown(serverNow) {
+        const nextReset = new Date(serverNow.getTime());
+        nextReset.setHours(6, 0, 0, 0);
+        if (serverNow.getHours() >= 6) {
+          nextReset.setDate(nextReset.getDate() + 1);
+        }
+        const diffSec = Math.max(0, Math.floor((nextReset - serverNow) / 1000));
+        const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+        return `${h}h ${m}m`;
+      }
+
+      function isAvailableNow(item, serverNow) {
+        if (!item.time) return true;
+        const t = String(item.time).trim().toLowerCase();
+        if (t.includes('dia todo') || t.includes('all day') || t === '00:00-24:00') return true;
+        const match = t.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+        if (!match) return true;
+        const startMin = Number(match[1]) * 60 + Number(match[2]);
+        const endMin = Number(match[3]) * 60 + Number(match[4]);
+        const curMin = serverNow.getHours() * 60 + serverNow.getMinutes();
+        if (startMin <= endMin) {
+          return curMin >= startMin && curMin < endMin;
+        }
+        // Intervalo que cruza a meia-noite (ex: 19:00-05:00)
+        return curMin >= startMin || curMin < endMin;
+      }
+
+      function isItemUnlocked(item) {
+        const lucaReq = Number(item.lucaReq || 1);
+        if (Number(profile.lucaLevel) < lucaReq) return false;
+        if (item.skillReq && typeof item.skillReq === 'object') {
+          for (const [k, reqVal] of Object.entries(item.skillReq)) {
+            const cur = Number((profile.skills && profile.skills[k]) || 1);
+            if (cur < Number(reqVal)) return false;
+          }
+        }
+        return true;
+      }
+
+      // === Regra de Vínculo Automático: Museu <-> Coleção ===
+      async function toggleItemProgress(itemId, field) {
+        const cur = progressMap[itemId] || { collection: false, museum: false };
+        const next = { ...cur };
+
+        if (field === 'museum') {
+          next.museum = !cur.museum;
+          if (next.museum) {
+            next.collection = true;
+          }
+        } else if (field === 'collection') {
+          next.collection = !cur.collection;
+          if (!next.collection) {
+            next.museum = false;
+          }
+        }
+
+        progressMap[itemId] = next;
+        await kvSet('progress', progressMap);
+        renderCollection();
+      }
+
+      // === Toast ===
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // === Sincronização com API Miracle Parade + Pré-Cache de Imagens ===
+      function normalizeApiItem(raw, fallbackCategory) {
+        const id = String(raw.id || raw.slug || `${fallbackCategory}_${raw.name || Math.random()}`);
+        const cat = String(raw.category || fallbackCategory).toLowerCase();
+        const skillReq = {};
+        if (raw.skillReq && typeof raw.skillReq === 'object') {
+          Object.assign(skillReq, raw.skillReq);
+        } else if (raw.cookingLevel) {
+          skillReq.cooking = Number(raw.cookingLevel);
+        } else if (raw.farmingLevel) {
+          skillReq.farming = Number(raw.farmingLevel);
+        } else if (raw.craftingLevel) {
+          skillReq.crafting = Number(raw.craftingLevel);
+        } else if (raw.fishingLevel) {
+          skillReq.fishing = Number(raw.fishingLevel);
+        }
+
+        return {
+          id,
+          name: raw.name_pt || raw.name || raw.title || id,
+          category: cat,
+          image: raw.image || raw.iconUrl || raw.thumbnail || raw.sprite || '',
+          icon: raw.emoji || categoryEmoji(cat),
+          location: raw.location || raw.habitat || raw.area || '',
+          time: raw.time || raw.hours || raw.schedule || '',
+          weather: raw.weather || '',
+          lucaReq: Number(raw.lucaReq || raw.lucaLevel || raw.arborLevel || 1),
+          skillReq,
+          seedCost: Number(raw.seedCost || raw.buyPrice || 0),
+          ingredientCost: Number(raw.ingredientCost || 0),
+          sellPrice: Number(raw.sellPrice || raw.price || raw.dough || 0),
+          plumpPrice: Number(raw.plumpPrice || (raw.sellPrice ? Math.round(raw.sellPrice * 2.1) : 0)),
+          strangePrice: Number(raw.strangePrice || (raw.sellPrice ? Math.round(raw.sellPrice * 2.2) : 0)),
+          dreamcrownPrice: Number(raw.dreamcrownPrice || (raw.sellPrice ? Math.round(raw.sellPrice * 10) : 0)),
+          ingredients: Array.isArray(raw.ingredients)
+            ? raw.ingredients.map((i) => (typeof i === 'string' ? i : i.name)).join(' + ')
+            : (raw.ingredients || '')
+        };
+      }
+
+      function categoryEmoji(cat) {
+        if (cat === 'fish') return '🐟';
+        if (cat === 'bugs') return '🦋';
+        if (cat === 'beach-creatures' || cat === 'creatures') return '🐚';
+        if (cat === 'crops') return '🌱';
+        if (cat === 'recipes') return '🍲';
+        if (cat === 'furniture') return '🪑';
+        return '📦';
+      }
+
+      function setSyncProgress(visible, label, pct) {
+        const wrap = document.getElementById('syncBarWrap');
+        wrap.classList.toggle('active', visible);
+        if (label !== undefined) document.getElementById('syncLabel').textContent = label;
+        if (pct !== undefined) {
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          document.getElementById('syncCount').textContent = `${clamped}%`;
+          document.getElementById('syncFill').style.width = `${clamped}%`;
+        }
+      }
+
+      async function syncWithApi(silent = false) {
+        if (!navigator.onLine) {
+          if (!silent) showToast('Sem internet — operando 100% offline com o cache local.');
+          return;
+        }
+
+        setSyncProgress(true, 'Consultando API Miracle Parade...', 10);
+        const fetched = [];
+        let okEndpoints = 0;
+
+        for (let i = 0; i < API_ENDPOINTS.length; i++) {
+          const ep = API_ENDPOINTS[i];
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            const res = await fetch(`${API_BASE}${ep.path}?lang=pt`, { signal: controller.signal });
+            clearTimeout(timer);
+            if (res.ok) {
+              const json = await res.json();
+              const arr = Array.isArray(json) ? json : (json.data || json.items || json.results || []);
+              if (Array.isArray(arr) && arr.length > 0) {
+                okEndpoints += 1;
+                for (const raw of arr) {
+                  fetched.push(normalizeApiItem(raw, ep.category));
+                }
+              }
+            }
+          } catch (_) {
+            // Mantém resiliência offline caso algum endpoint não responda
+          }
+          setSyncProgress(true, `Sincronizando endpoints (${i + 1}/${API_ENDPOINTS.length})...`, 10 + ((i + 1) / API_ENDPOINTS.length) * 45);
+        }
+
+        if (fetched.length > 0) {
+          const mergedMap = new Map(catalogItems.map((it) => [it.id, it]));
+          for (const it of fetched) {
+            mergedMap.set(it.id, { ...(mergedMap.get(it.id) || {}), ...it });
+          }
+          catalogItems = Array.from(mergedMap.values());
+          await putItemsBulk(catalogItems);
+          profile.lastSync = new Date().toISOString();
+          await kvSet('profile', profile);
+          renderAll();
+        }
+
+        // Pré-cache obrigatório de todas as imagens no Service Worker
+        const imageUrls = catalogItems.map((it) => it.image).filter((u) => typeof u === 'string' && u.startsWith('http'));
+        if (imageUrls.length > 0 && navigator.serviceWorker && navigator.serviceWorker.controller) {
+          setSyncProgress(true, `Baixando ${imageUrls.length} imagens para cache offline...`, 60);
+          navigator.serviceWorker.controller.postMessage({
+            type: 'CACHE_IMAGE_URLS',
+            urls: imageUrls
+          });
+        } else {
+          setSyncProgress(true, okEndpoints > 0 ? 'Dados atualizados e prontos offline!' : 'Catálogo offline local ativo (API indisponível no momento).', 100);
+          setTimeout(() => setSyncProgress(false), 1800);
+        }
+
+        if (!silent) {
+          showToast(okEndpoints > 0 ? `Sincronizado (${fetched.length} itens da API).` : 'API indisponível agora — catálogo offline mantido.');
+        }
+        updateLastSyncInfo();
+      }
+
+      // === Renderização: Relógio & Conexão ===
+      function updateHeaderClock() {
+        const dot = document.getElementById('netDot');
+        dot.classList.toggle('offline', !navigator.onLine);
+        dot.title = navigator.onLine ? 'Online' : 'Modo Offline';
+
+        const serverNow = getServerNow();
+        const hh = String(serverNow.getHours()).padStart(2, '0');
+        const mm = String(serverNow.getMinutes()).padStart(2, '0');
+        const countdown = getResetCountdown(serverNow);
+
+        document.getElementById('serverClockPill').innerHTML = `<strong>${hh}:${mm}</strong> • Reset ${countdown}`;
+        const badge = document.getElementById('resetCountdownBadge');
+        if (badge) badge.textContent = `Reset 06:00 em ${countdown}`;
+      }
+
+      // === Renderização: Coleção ===
+      function renderCollection() {
+        const search = document.getElementById('searchInput').value.trim().toLowerCase();
+        const mode = document.getElementById('filterMode').value;
+        const cat = document.getElementById('categoryFilter').value;
+        const serverNow = getServerNow();
+
+        let totalCol = 0;
+        let doneCol = 0;
+        let totalMus = 0;
+        let doneMus = 0;
+        let unlockableCount = 0;
+
+        for (const item of catalogItems) {
+          totalCol += 1;
+          const p = progressMap[item.id] || { collection: false, museum: false };
+          if (p.collection) doneCol += 1;
+          if (DONATABLE_CATEGORIES.has(item.category)) {
+            totalMus += 1;
+            if (p.museum) doneMus += 1;
+          }
+          if (isItemUnlocked(item)) unlockableCount += 1;
+        }
+
+        document.getElementById('statCollection').textContent = `${doneCol}/${totalCol}`;
+        document.getElementById('statMuseum').textContent = `${doneMus}/${totalMus}`;
+        document.getElementById('statUnlocked').textContent = `${unlockableCount}`;
+
+        const filtered = catalogItems.filter((item) => {
+          if (cat !== 'all' && item.category !== cat) return false;
+          if (search && !`${item.name} ${item.location || ''} ${item.ingredients || ''}`.toLowerCase().includes(search)) {
+            return false;
+          }
+          const p = progressMap[item.id] || { collection: false, museum: false };
+          const unlocked = isItemUnlocked(item);
+          const donatable = DONATABLE_CATEGORIES.has(item.category);
+
+          if (mode === 'unlockable') return unlocked;
+          if (mode === 'now') return unlocked && isAvailableNow(item, serverNow);
+          if (mode === 'missing_museum') return donatable && !p.museum;
+          if (mode === 'missing_collection') return !p.collection;
+          if (mode === 'completed') return donatable ? (p.collection && p.museum) : p.collection;
+          return true;
+        });
+
+        const container = document.getElementById('collectionList');
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="card muted">Nenhum item encontrado com os filtros atuais.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((item) => {
+          const p = progressMap[item.id] || { collection: false, museum: false };
+          const donatable = DONATABLE_CATEGORIES.has(item.category);
+          const isDone = donatable ? (p.collection && p.museum) : p.collection;
+          const nowOk = isAvailableNow(item, serverNow);
+          const thumbHtml = item.image
+            ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove();" />`
+            : `<span>${item.icon || categoryEmoji(item.category)}</span>`;
+
+          const metaBits = [];
+          if (item.location) metaBits.push(`📍 ${escapeHtml(item.location)}`);
+          if (item.time) metaBits.push(`🕒 ${escapeHtml(item.time)}${nowOk ? ' (Agora)' : ''}`);
+          if (item.weather && item.weather !== 'Qualquer') metaBits.push(`🌧️ ${escapeHtml(item.weather)}`);
+          if (item.sellPrice) metaBits.push(`💰 ${item.sellPrice} Dough`);
+          if (item.lucaReq > 1) metaBits.push(`🌳 Luca Nv.${item.lucaReq}`);
+
+          return `
+            <article class="item-card ${isDone ? 'done' : ''}">
+              <div class="item-thumb">${thumbHtml}</div>
+              <div class="item-body">
+                <div class="item-name">
+                  <span>${escapeHtml(item.name)}</span>
+                  ${donatable && p.collection && !p.museum ? `<span class="badge warn">Doar ao Museu</span>` : ''}
+                </div>
+                <div class="item-meta">${metaBits.join(' • ')}</div>
+                <div class="item-actions">
+                  <button class="toggle-btn ${p.collection ? 'on-col' : ''}" data-act="collection" data-id="${escapeHtml(item.id)}" type="button">
+                    ${p.collection ? '✓ Coleção' : '+ Coleção'}
+                  </button>
+                  ${donatable ? `
+                    <button class="toggle-btn ${p.museum ? 'on-mus' : ''}" data-act="museum" data-id="${escapeHtml(item.id)}" type="button">
+                      ${p.museum ? '🏛️ Museu' : '+ Museu'}
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // === Renderização: Meu Planeta ===
+      function renderPlanet() {
+        document.getElementById('serverSelect').value = String(profile.serverOffset);
+        document.getElementById('planetSelect').value = profile.planet;
+        document.getElementById('lucaRange').value = String(profile.lucaLevel);
+
+        const maxPlots = getMaxPlotsByLuca(profile.lucaLevel);
+        document.getElementById('lucaBadge').textContent = `Nv. ${profile.lucaLevel} • ${maxPlots} lotes`;
+
+        const unlocks = [
+          { lbl: 'Praia (Nv. 1)', ok: profile.lucaLevel >= 1 },
+          { lbl: 'Prados (Nv. 4)', ok: profile.lucaLevel >= 4 },
+          { lbl: 'Clima / Chuva (Nv. 5)', ok: profile.lucaLevel >= 5 },
+          { lbl: 'Montanha (Nv. 13)', ok: profile.lucaLevel >= 13 },
+          { lbl: 'Chuva de Meteoros (Nv. 23)', ok: profile.lucaLevel >= 23 }
+        ];
+        document.getElementById('lucaUnlocks').innerHTML = unlocks
+          .map((u) => `<span class="badge ${u.ok ? 'green' : ''}">${u.ok ? '✓ ' : '🔒 '}${u.lbl}</span>`)
+          .join('');
+
+        // Skills
+        document.getElementById('skillsGrid').innerHTML = SKILLS_META.map((s) => {
+          const val = Number((profile.skills && profile.skills[s.key]) || 1);
+          return `
+            <div class="field" style="margin-bottom:0;">
+              <label for="skill_${s.key}">${s.label}</label>
+              <input id="skill_${s.key}" data-skill="${s.key}" type="number" min="1" max="30" value="${val}" />
+            </div>
+          `;
+        }).join('');
+
+        // Neighbors
+        let unlockedNeighbors = 0;
+        const chipsHtml = NEIGHBORS_META.map((n) => {
+          const st = (profile.neighbors && profile.neighbors[n.id]) || { unlocked: false, level: 1 };
+          if (st.unlocked) unlockedNeighbors += 1;
+          return `<button type="button" class="chip purple ${st.unlocked ? 'active' : ''}" data-neighbor="${n.id}">${n.id}</button>`;
+        }).join('');
+        document.getElementById('neighborsChips').innerHTML = chipsHtml;
+        document.getElementById('neighborsCountBadge').textContent = `${unlockedNeighbors}/${NEIGHBORS_META.length}`;
+
+        const activeList = NEIGHBORS_META.filter((n) => profile.neighbors && profile.neighbors[n.id] && profile.neighbors[n.id].unlocked);
+        document.getElementById('neighborsFriendshipList').innerHTML = activeList.length === 0
+          ? `<div class="muted">Nenhum vizinho marcado ainda.</div>`
+          : activeList.map((n) => {
+              const lvl = Number(profile.neighbors[n.id].level || 1);
+              return `
+                <div class="neighbor-row">
+                  <div>
+                    <strong>${n.id}</strong>
+                    <div class="muted">Presentes: ${n.gift}</div>
+                  </div>
+                  <div class="row" style="gap:5px;flex-wrap:nowrap;">
+                    <button type="button" class="btn sm" data-nstep="${n.id}" data-delta="-1">−</button>
+                    <span class="badge purple">Nv. ${lvl}/8</span>
+                    <button type="button" class="btn sm" data-nstep="${n.id}" data-delta="1">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        updateLastSyncInfo();
+      }
+
+      function updateLastSyncInfo() {
+        const el = document.getElementById('lastSyncInfo');
+        if (!profile.lastSync) {
+          el.textContent = 'Catálogo offline embutido ativo. Clique em "Sincronizar & Cache" quando estiver online.';
+        } else {
+          const d = new Date(profile.lastSync);
+          el.textContent = `Última sincronização com a API: ${d.toLocaleString('pt-BR')}.`;
+        }
+      }
+
+      // === Renderização: Fazenda ===
+      function getUnlockedCrops() {
+        return catalogItems.filter((it) => it.category === 'crops' && isItemUnlocked(it));
+      }
+
+      function renderFarmControls() {
+        const maxPlots = getMaxPlotsByLuca(profile.lucaLevel);
+        const reserve = Math.max(0, Math.min(maxPlots, Number(profile.flowerReserve || 0)));
+        const available = Math.max(0, maxPlots - reserve);
+
+        document.getElementById('flowerReserveInput').max = String(maxPlots);
+        document.getElementById('flowerReserveInput').value = String(reserve);
+        document.getElementById('farmPlotsBadge').textContent = `${available} lotes livres (de ${maxPlots})`;
+
+        const crops = getUnlockedCrops();
+        // Garante ao menos uma semente selecionada dentre as desbloqueadas
+        const validIds = new Set(crops.map((c) => c.id));
+        for (const id of Array.from(selectedSeeds)) {
+          if (!validIds.has(id)) selectedSeeds.delete(id);
+        }
+        if (selectedSeeds.size === 0 && crops.length > 0) {
+          selectedSeeds.add(crops[0].id);
+          if (crops[1]) selectedSeeds.add(crops[1].id);
+        }
+
+        document.getElementById('seedPickerChips').innerHTML = crops.map((c) => {
+          const active = selectedSeeds.has(c.id);
+          return `<button type="button" class="chip green ${active ? 'active' : ''}" data-seed="${escapeHtml(c.id)}">${c.icon || '🌱'} ${escapeHtml(c.name)}</button>`;
+        }).join('');
+
+        const goal = document.getElementById('farmGoalSelect').value;
+        const dcAlert = document.getElementById('dreamcrownAlert');
+        if (goal === 'dreamcrown' && Number(profile.skills.farming || 1) < 6) {
+          dcAlert.innerHTML = `<div class="alert warn">⚠️ <strong>Cultivo Nv. ${profile.skills.farming}</strong>: Dreamcrown só desbloqueia no <strong>Cultivo Nv. 6</strong>. Você já pode visualizar o layout 2x3 abaixo para se planejar.</div>`;
+        } else {
+          dcAlert.innerHTML = '';
+        }
+      }
+
+      function generateFarmLayout() {
+        const maxPlots = getMaxPlotsByLuca(profile.lucaLevel);
+        const reserve = Math.max(0, Math.min(maxPlots, Number(profile.flowerReserve || 0)));
+        const available = Math.max(0, maxPlots - reserve);
+        const goal = document.getElementById('farmGoalSelect').value;
+        const useScarecrows = document.getElementById('scarecrowToggle').checked;
+        const crops = getUnlockedCrops().filter((c) => selectedSeeds.has(c.id));
+
+        if (available <= 0) {
+          showToast('Sem lotes disponíveis — reduza os lotes reservados para flores.');
+          return;
+        }
+        if (crops.length === 0) {
+          showToast('Selecione pelo menos uma semente na bolsa.');
+          return;
+        }
+
+        const cols = available <= 24 ? 6 : (available <= 48 ? 8 : 10);
+        const rows = Math.ceil(available / cols);
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+
+        // Coloca espantalhos automaticamente (1 a cada 30 blocos úteis)
+        const scarecrowSpots = new Set();
+        if (useScarecrows && available >= 12) {
+          const needed = Math.max(1, Math.ceil(available / 30));
+          for (let s = 0; s < needed; s++) {
+            const idx = Math.min(available - 1, Math.floor(((s + 0.5) / needed) * available));
+            const r = Math.floor(idx / cols);
+            const c = idx % cols;
+            scarecrowSpots.add(`${r},${c}`);
+          }
+        }
+
+        let usedPlots = 0;
+        const seedPalette = ['#3fb950', '#58a6ff', '#f97316', '#a371f7', '#eab308', '#ec4899', '#2dd4bf'];
+        const seedColor = (idx) => crops[idx].color || seedPalette[idx % seedPalette.length];
+
+        if (goal === 'dreamcrown') {
+          // Blocos 2x3: [Plump] + [Strange] + [Espaço vazio para Broto]
+          const primary = crops[0];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const linear = r * cols + c;
+              if (linear >= available) continue;
+              if (scarecrowSpots.has(`${r},${c}`)) {
+                grid[r][c] = { type: 'scarecrow', label: '🧹', sub: 'Esp.' };
+                continue;
+              }
+              const mod = c % 3;
+              if (mod === 0) {
+                grid[r][c] = { type: 'crop', label: primary.short || primary.name.slice(0, 3).toUpperCase(), sub: 'Plump', color: '#3fb950' };
+              } else if (mod === 1) {
+                grid[r][c] = { type: 'crop', label: primary.short || primary.name.slice(0, 3).toUpperCase(), sub: 'Str.', color: '#58a6ff' };
+              } else {
+                grid[r][c] = { type: 'sprout', label: '✨', sub: 'Broto' };
+              }
+              usedPlots += 1;
+            }
+          }
+        } else {
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const linear = r * cols + c;
+              if (linear >= available) continue;
+              if (scarecrowSpots.has(`${r},${c}`)) {
+                grid[r][c] = { type: 'scarecrow', label: '🧹', sub: 'Esp.' };
+                continue;
+              }
+
+              let modeHere = goal;
+              if (goal === 'balanced') {
+                modeHere = c < Math.floor(cols / 2) ? 'plump' : 'strange';
+              }
+
+              let idx = 0;
+              if (modeHere === 'plump') {
+                // Agrupa blocos contínuos da mesma semente
+                idx = Math.min(crops.length - 1, Math.floor((linear / available) * crops.length));
+              } else {
+                // Padrão xadrez alternado para maximizar vizinhos diferentes (Strange)
+                idx = (r + c) % crops.length;
+              }
+              const crop = crops[idx];
+              grid[r][c] = {
+                type: 'crop',
+                label: crop.short || crop.name.slice(0, 3).toUpperCase(),
+                sub: modeHere === 'plump' ? 'Plump' : 'Str.',
+                color: seedColor(idx)
+              };
+              usedPlots += 1;
+            }
+          }
+        }
+
+        const gridEl = document.getElementById('farmGrid');
+        gridEl.style.gridTemplateColumns = `repeat(${cols}, 38px)`;
+        gridEl.innerHTML = grid.flat().map((cell) => {
+          if (!cell) return `<div class="farm-cell empty"></div>`;
+          if (cell.type === 'scarecrow') return `<div class="farm-cell scarecrow" title="Espantalho (alcance 30 blocos)">${cell.label}<span>${cell.sub}</span></div>`;
+          if (cell.type === 'sprout') return `<div class="farm-cell sprout" title="Espaço vazio para broto Dreamcrown">${cell.label}<span>${cell.sub}</span></div>`;
+          return `<div class="farm-cell" style="border-color:${cell.color};background:${cell.color}22;color:#e6edf3;" title="${cell.label} (${cell.sub})"><span>${cell.label}</span><span style="font-size:8px;opacity:0.85;">${cell.sub}</span></div>`;
+        }).join('');
+
+        const legendBits = crops.map((c, i) => `<span class="badge" style="border-color:${seedColor(i)};color:#e6edf3;">${c.icon || '🌱'} ${escapeHtml(c.name)} (${c.short || c.name.slice(0, 3).toUpperCase()})</span>`);
+        if (goal === 'dreamcrown') legendBits.push(`<span class="badge purple">✨ Broto Dreamcrown</span>`);
+        if (scarecrowSpots.size > 0) legendBits.push(`<span class="badge gold">🧹 Espantalho (${scarecrowSpots.size}x)</span>`);
+        document.getElementById('farmLegend').innerHTML = legendBits.join('');
+
+        const goalNames = {
+          plump: 'Blocos Contínuos (Plump)',
+          strange: 'Xadrez Alternado (Strange)',
+          dreamcrown: 'Trios 2x3 (Dreamcrown)',
+          balanced: 'Equilibrado (Plump + Strange)'
+        };
+        document.getElementById('farmOutputTitle').textContent = goalNames[goal];
+        document.getElementById('farmOutputMeta').textContent = `${cols}×${rows} • ${usedPlots} plantios`;
+        document.getElementById('farmNotes').textContent = goal === 'dreamcrown'
+          ? 'Mantenha os pés Plump e Strange maduros sem colher e regue diariamente para o broto Dreamcrown surgir nos espaços marcados.'
+          : (goal === 'strange' && crops.length < 2
+              ? 'Dica: selecione pelo menos 2 espécies diferentes para ativar vizinhos distintos no modo Strange.'
+              : 'Lotes calculados automaticamente pela sua Árvore Luca menos os lotes reservados para flores.');
+
+        document.getElementById('farmOutputCard').style.display = 'block';
+      }
+
+      // === Renderização: Flores ===
+      function renderFlowers() {
+        const select = document.getElementById('flowerSpeciesSelect');
+        if (select.options.length === 0) {
+          select.innerHTML = Object.entries(FLOWER_MATRIX)
+            .map(([key, sp]) => `<option value="${key}">${sp.name}</option>`)
+            .join('');
+        }
+        select.value = activeFlowerSpecies;
+
+        const sp = FLOWER_MATRIX[activeFlowerSpecies];
+        const allColors = Array.from(new Set([...sp.base, ...sp.combos.map((c) => c.result)]));
+        const ownedSet = new Set((profile.ownedFlowers && profile.ownedFlowers[activeFlowerSpecies]) || []);
+
+        document.getElementById('flowerSpeciesNote').textContent = `Origem das sementes/mudas base: ${sp.source}. Evite colher em excesso flores raras únicas (podem reverter à cor base após 6–7 colheitas).`;
+
+        document.getElementById('flowerOwnedChips').innerHTML = allColors.map((col) => {
+          const active = ownedSet.has(col);
+          const hex = COLOR_HEX[col] || '#8b949e';
+          return `
+            <button type="button" class="chip ${active ? 'active' : ''}" data-fcolor="${escapeHtml(col)}">
+              <span class="swatch" style="background:${hex};vertical-align:middle;margin:0 5px 0 0;"></span>${escapeHtml(col)}
+            </button>
+          `;
+        }).join('');
+
+        const possible = sp.combos.filter((c) => ownedSet.has(c.p1) && ownedSet.has(c.p2));
+        document.getElementById('flowerCombosCount').textContent = String(possible.length);
+
+        const listEl = document.getElementById('flowerCombosList');
+        if (sp.combos.length === 0) {
+          listEl.innerHTML = `<div class="muted">Esta espécie ainda não possui combinações híbridas confirmadas na v1.0 do jogo.</div>`;
+          document.getElementById('flowerBedCard').style.display = 'none';
+          return;
+        }
+
+        if (possible.length === 0) {
+          listEl.innerHTML = `<div class="muted">Marque acima as cores que você já tem (ex.: ${sp.base.slice(0, 2).join(' e ')}) para ver os cruzamentos disponíveis agora.</div>`;
+          document.getElementById('flowerBedCard').style.display = 'none';
+          return;
+        }
+
+        listEl.innerHTML = possible.map((c, idx) => {
+          const isNew = !ownedSet.has(c.result);
+          const rarityClass = c.rarity === 'Ouro' ? 'gold' : (c.rarity === 'Roxo' ? 'purple' : 'blue');
+          return `
+            <div class="combo-card">
+              <div>
+                <div style="font-weight:700;margin-bottom:3px;">
+                  ${escapeHtml(c.p1)} + ${escapeHtml(c.p2)} → <span style="color:var(--blue);">${escapeHtml(c.result)}</span>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <span class="badge ${rarityClass}">${c.rarity}</span>
+                  <span class="badge ${isNew ? 'green' : ''}">${isNew ? 'Nova cor!' : 'Já obtida'}</span>
+                </div>
+              </div>
+              <button type="button" class="btn sm primary" data-draw-combo="${idx}">Desenhar</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function drawFlowerBed(combo) {
+        const sp = FLOWER_MATRIX[activeFlowerSpecies];
+        const hex1 = COLOR_HEX[combo.p1] || '#58a6ff';
+        const hex2 = COLOR_HEX[combo.p2] || '#a371f7';
+        const sameColor = combo.p1 === combo.p2;
+
+        // Canteiro 5x5 em padrão xadrez com espaços vazios marcados para nascimento do híbrido
+        const tiles = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const isPlant = (r + c) % 2 === 0;
+            if (!isPlant) {
+              tiles.push(`<div class="flower-tile sprout"><span>✨</span><span>Broto</span></div>`);
+            } else {
+              const useFirst = sameColor ? true : (r % 2 === 0);
+              const colorName = useFirst ? combo.p1 : combo.p2;
+              const hex = useFirst ? hex1 : hex2;
+              tiles.push(`
+                <div class="flower-tile" title="${escapeHtml(colorName)}">
+                  <span class="swatch" style="background:${hex};"></span>
+                  <span>${escapeHtml(colorName.split(' ')[0])}</span>
+                </div>
+              `);
+            }
+          }
+        }
+
+        document.getElementById('flowerBedTitle').textContent = `${sp.name}: ${combo.result}`;
+        document.getElementById('flowerBedRarity').textContent = combo.rarity;
+        document.getElementById('flowerBedContainer').innerHTML = `
+          <div class="muted" style="text-align:center;">
+            Plante <strong>${escapeHtml(combo.p1)}</strong> e <strong>${escapeHtml(combo.p2)}</strong> em xadrez 5×5, regue todos os dias (convide até 4 amigos/vizinhos para aumentar a chance) e confira após o reset das 06:00.
+          </div>
+          <div class="flower-bed">${tiles.join('')}</div>
+        `;
+        document.getElementById('flowerBedCard').style.display = 'block';
+        document.getElementById('flowerBedCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // === Renderização: Como Ganhar Dindin? ===
+      function renderMoneyTips() {
+        const nativeMushroom = profile.planet === 'hexia' ? 'Cogumelo Shiitake' : 'Cogumelo Enoki';
+        const otherPlanet = profile.planet === 'hexia' ? 'TAFFEH' : 'HEXIA';
+        const serverNow = getServerNow();
+        const hour = serverNow.getHours();
+        const bargainOpen = hour >= 12 && hour < 19;
+
+        const recipes = catalogItems
+          .filter((it) => it.category === 'recipes' && isItemUnlocked(it))
+          .map((r) => ({
+            ...r,
+            netProfit: Number(r.sellPrice || 0) - Number(r.ingredientCost || 0)
+          }))
+          .sort((a, b) => b.netProfit - a.netProfit);
+
+        const crops = getUnlockedCrops()
+          .sort((a, b) => Number(b.strangePrice || 0) - Number(a.strangePrice || 0));
+
+        const container = document.getElementById('moneyTipsContainer');
+        container.innerHTML = `
+          <div class="alert green">
+            <strong>🍄 Alerta de Cogumelos Nativos (Lucro 10×) — Planeta ${profile.planet.toUpperCase()}</strong><br />
+            Seu cogumelo nativo é o <strong>${nativeMushroom}</strong>. No seu planeta ele vale <strong>2 Dough</strong>, mas vendido no planeta de outro jogador (${otherPlanet}) rende <strong>20 Dough cada (10× mais)</strong>!
+          </div>
+
+          <div class="alert ${bargainOpen ? 'purple' : 'warn'}">
+            <strong>🤝 Janela de Pechincha Diária (12:00 às 19:00) — ${bargainOpen ? 'ABERTA AGORA!' : 'Fechada no momento'}</strong><br />
+            Guarde seu item mais valioso do dia (peixe raro, prato de Culinária ou cultivo Strange/Dreamcrown) para dobrar o valor na negociação. O Mercado Verde do Glenn também rotaciona às <strong>12:00</strong> e <strong>20:00</strong> (horário do servidor).
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🍳 Melhores Receitas Desbloqueadas</span>
+              <span class="badge blue">Culinária Nv. ${profile.skills.cooking}</span>
+            </div>
+            ${recipes.length === 0 ? `<div class="muted">Nenhuma receita desbloqueada no catálogo atual.</div>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Receita</th>
+                      <th class="num">Custo</th>
+                      <th class="num">Venda</th>
+                      <th class="num">Lucro Líq.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${recipes.map((r) => `
+                      <tr>
+                        <td><strong>${r.icon || '🍲'} ${escapeHtml(r.name)}</strong><div class="muted">${escapeHtml(r.ingredients || '')}</div></td>
+                        <td class="num">${r.ingredientCost || 0}</td>
+                        <td class="num">${r.sellPrice || 0}</td>
+                        <td class="num" style="color:var(--green);font-weight:700;">+${r.netProfit}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🌱 Cultivos Mais Lucrativos Desbloqueados</span>
+              <span class="badge green">Cultivo Nv. ${profile.skills.farming}</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cultivo</th>
+                    <th class="num">Normal</th>
+                    <th class="num">Plump</th>
+                    <th class="num">Strange</th>
+                    <th class="num">Dreamcrown</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${crops.map((c) => `
+                    <tr>
+                      <td><strong>${c.icon || '🌱'} ${escapeHtml(c.name)}</strong></td>
+                      <td class="num">${c.sellPrice || 0}</td>
+                      <td class="num" style="color:var(--green);">${c.plumpPrice || 0}</td>
+                      <td class="num" style="color:var(--blue);">${c.strangePrice || 0}</td>
+                      <td class="num" style="color:var(--purple);font-weight:700;">${c.dreamcrownPrice || 0}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // === Backup Portátil (.json) ===
+      function exportBackup() {
+        const payload = {
+          app: 'PetitPlanetGuiaOffline',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          profile,
+          progress: progressMap
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `petit-planet-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup .json exportado com sucesso!');
+      }
+
+      async function importBackupFile(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || typeof data !== 'object' || !data.profile) {
+            throw new Error('Arquivo inválido');
+          }
+          profile = {
+            ...structuredClone(DEFAULT_PROFILE),
+            ...data.profile,
+            skills: { ...DEFAULT_PROFILE.skills, ...(data.profile.skills || {}) },
+            neighbors: { ...(data.profile.neighbors || {}) },
+            ownedFlowers: { ...(data.profile.ownedFlowers || {}) }
+          };
+          progressMap = data.progress && typeof data.progress === 'object' ? data.progress : {};
+          await kvSet('profile', profile);
+          await kvSet('progress', progressMap);
+          renderAll();
+          showToast('Backup importado com sucesso!');
+        } catch (_) {
+          showToast('Não foi possível importar: arquivo .json inválido.');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderAll() {
+        updateHeaderClock();
+        renderCollection();
+        renderPlanet();
+        renderFarmControls();
+        renderFlowers();
+        renderMoneyTips();
+      }
+
+      // === Eventos ===
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `tab-${target}`));
+            if (target === 'money') renderMoneyTips();
+            if (target === 'farm') renderFarmControls();
+          });
+        });
+
+        // Sync buttons
+        document.getElementById('btnSyncTop').addEventListener('click', () => syncWithApi(false));
+        document.getElementById('btnSyncPlanet').addEventListener('click', () => syncWithApi(false));
+
+        // Collection filters & toggles
+        document.getElementById('searchInput').addEventListener('input', renderCollection);
+        document.getElementById('filterMode').addEventListener('change', renderCollection);
+        document.getElementById('categoryFilter').addEventListener('change', renderCollection);
+        document.getElementById('collectionList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-act]');
+          if (!btn) return;
+          toggleItemProgress(btn.dataset.id, btn.dataset.act);
+        });
+
+        // Planet controls
+        document.getElementById('serverSelect').addEventListener('change', async (e) => {
+          profile.serverOffset = Number(e.target.value);
+          await kvSet('profile', profile);
+          renderAll();
+        });
+
+        document.getElementById('planetSelect').addEventListener('change', async (e) => {
+          profile.planet = e.target.value;
+          await kvSet('profile', profile);
+          renderMoneyTips();
+          showToast(`Planeta atualizado para ${profile.planet.toUpperCase()}.`);
+        });
+
+        document.getElementById('lucaRange').addEventListener('input', async (e) => {
+          profile.lucaLevel = Number(e.target.value);
+          await kvSet('profile', profile);
+          renderPlanet();
+          renderCollection();
+          renderFarmControls();
+          renderMoneyTips();
+        });
+
+        document.getElementById('skillsGrid').addEventListener('change', async (e) => {
+          const inp = e.target.closest('input[data-skill]');
+          if (!inp) return;
+          profile.skills[inp.dataset.skill] = Math.max(1, Math.min(30, Number(inp.value) || 1));
+          await kvSet('profile', profile);
+          renderCollection();
+          renderFarmControls();
+          renderMoneyTips();
+        });
+
+        document.getElementById('neighborsChips').addEventListener('click', async (e) => {
+          const chip = e.target.closest('button[data-neighbor]');
+          if (!chip) return;
+          const id = chip.dataset.neighbor;
+          const cur = (profile.neighbors && profile.neighbors[id]) || { unlocked: false, level: 1 };
+          profile.neighbors[id] = { unlocked: !cur.unlocked, level: cur.level || 1 };
+          await kvSet('profile', profile);
+          renderPlanet();
+        });
+
+        document.getElementById('neighborsFriendshipList').addEventListener('click', async (e) => {
+          const btn = e.target.closest('button[data-nstep]');
+          if (!btn) return;
+          const id = btn.dataset.nstep;
+          const delta = Number(btn.dataset.delta);
+          const cur = profile.neighbors[id] || { unlocked: true, level: 1 };
+          cur.level = Math.max(1, Math.min(8, Number(cur.level || 1) + delta));
+          profile.neighbors[id] = cur;
+          await kvSet('profile', profile);
+          renderPlanet();
+        });
+
+        // Backup
+        document.getElementById('btnExport').addEventListener('click', exportBackup);
+        document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+        document.getElementById('importFile').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            importBackupFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        // Farm controls
+        document.getElementById('flowerReserveInput').addEventListener('change', async (e) => {
+          profile.flowerReserve = Math.max(0, Number(e.target.value) || 0);
+          await kvSet('profile', profile);
+          renderFarmControls();
+        });
+        document.getElementById('farmGoalSelect').addEventListener('change', renderFarmControls);
+        document.getElementById('seedPickerChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('button[data-seed]');
+          if (!chip) return;
+          const id = chip.dataset.seed;
+          if (selectedSeeds.has(id)) selectedSeeds.delete(id);
+          else selectedSeeds.add(id);
+          renderFarmControls();
+        });
+        document.getElementById('btnGenFarm').addEventListener('click', generateFarmLayout);
+
+        // Flowers
+        document.getElementById('flowerSpeciesSelect').addEventListener('change', (e) => {
+          activeFlowerSpecies = e.target.value;
+          document.getElementById('flowerBedCard').style.display = 'none';
+          renderFlowers();
+        });
+
+        document.getElementById('flowerOwnedChips').addEventListener('click', async (e) => {
+          const chip = e.target.closest('button[data-fcolor]');
+          if (!chip) return;
+          const col = chip.dataset.fcolor;
+          const cur = new Set((profile.ownedFlowers && profile.ownedFlowers[activeFlowerSpecies]) || []);
+          if (cur.has(col)) cur.delete(col);
+          else cur.add(col);
+          profile.ownedFlowers[activeFlowerSpecies] = Array.from(cur);
+          await kvSet('profile', profile);
+          renderFlowers();
+        });
+
+        document.getElementById('flowerCombosList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-draw-combo]');
+          if (!btn) return;
+          const sp = FLOWER_MATRIX[activeFlowerSpecies];
+          const ownedSet = new Set((profile.ownedFlowers && profile.ownedFlowers[activeFlowerSpecies]) || []);
+          const possible = sp.combos.filter((c) => ownedSet.has(c.p1) && ownedSet.has(c.p2));
+          const combo = possible[Number(btn.dataset.drawCombo)];
+          if (combo) drawFlowerBed(combo);
+        });
+
+        // Online/Offline & Service Worker messages
+        window.addEventListener('online', () => {
+          updateHeaderClock();
+          showToast('Conexão restaurada! Você pode sincronizar agora.');
+        });
+        window.addEventListener('offline', () => {
+          updateHeaderClock();
+          showToast('Modo offline ativo.');
+        });
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.addEventListener('message', (event) => {
+            const d = event.data || {};
+            if (d.type === 'CACHE_PROGRESS') {
+              const pct = d.total > 0 ? 55 + (d.done / d.total) * 45 : 100;
+              setSyncProgress(true, `Cache de imagens: ${d.done}/${d.total} (${d.cached} salvas)`, pct);
+              if (d.finished) {
+                setTimeout(() => setSyncProgress(false), 1600);
+              }
+            }
+          });
+        }
+      }
+
+      // === Inicialização ===
+      async function init() {
+        try {
+          db = await openDB();
+          const savedProfile = await kvGet('profile');
+          if (savedProfile) {
+            profile = {
+              ...structuredClone(DEFAULT_PROFILE),
+              ...savedProfile,
+              skills: { ...DEFAULT_PROFILE.skills, ...(savedProfile.skills || {}) },
+              neighbors: { ...(savedProfile.neighbors || DEFAULT_PROFILE.neighbors) },
+              ownedFlowers: { ...(savedProfile.ownedFlowers || DEFAULT_PROFILE.ownedFlowers) }
+            };
+          }
+          const savedProgress = await kvGet('progress');
+          if (savedProgress && typeof savedProgress === 'object') {
+            progressMap = savedProgress;
+          }
+          const storedItems = await getAllStoredItems();
+          if (storedItems.length > 0) {
+            catalogItems = storedItems;
+          } else {
+            catalogItems = FALLBACK_ITEMS;
+            await putItemsBulk(FALLBACK_ITEMS);
+          }
+        } catch (_) {
+          catalogItems = FALLBACK_ITEMS;
+        }
+
+        bindEvents();
+        renderAll();
+        setInterval(updateHeaderClock, 30000);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        // Atualização silenciosa em segundo plano quando online
+        if (navigator.onLine) {
+          syncWithApi(true);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
