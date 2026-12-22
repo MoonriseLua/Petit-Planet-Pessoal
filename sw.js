@@ -1,5 +1,4 @@
-```javascript
-const APP_CACHE = 'petit-planet-app-v1';
+const APP_CACHE = 'petit-planet-app-v2';
 const IMAGE_CACHE = 'petit-planet-images-v1';
 const APP_SHELL = ['./', './index.html', './manifest.json'];
 const BATCH_SIZE = 8;
@@ -26,6 +25,7 @@ self.addEventListener('activate', (event) => {
 
 function isImageRequest(request, url) {
   if (request.destination === 'image') return true;
+  if (url.hostname === 'cdn.miracleparade.com') return true;
   return /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(url.pathname);
 }
 
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Cache-First obrigatório para todas as imagens (incluindo API/CDN)
+  // Cache-First obrigatório para todas as imagens/ícones do jogo (cdn.miracleparade.com e demais CDNs)
   if (isImageRequest(request, url)) {
     event.respondWith(
       caches.open(IMAGE_CACHE).then(async (cache) => {
@@ -55,33 +55,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navegação e App Shell: Stale-While-Revalidate com fallback offline para index.html
+  // Navegação e App Shell: Network-First com fallback instantâneo para cache offline
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(APP_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              cache.put(request, response.clone()).catch(() => {});
-            }
-            return response;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
+        try {
+          const networkResponse = await fetch(request);
+          if (networkResponse && networkResponse.ok) {
+            cache.put(request, networkResponse.clone()).catch(() => {});
+          }
+          return networkResponse;
+        } catch (_) {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            const fallback = await cache.match('./index.html');
+            if (fallback) return fallback;
+          }
+          return new Response('Offline', { status: 503, statusText: 'Offline' });
         }
-
-        const networkResponse = await networkPromise;
-        if (networkResponse) return networkResponse;
-
-        if (request.mode === 'navigate') {
-          const fallback = await cache.match('./index.html');
-          if (fallback) return fallback;
-        }
-        return new Response('Offline', { status: 503, statusText: 'Offline' });
       })
     );
   }
@@ -161,4 +153,3 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
 });
-```

@@ -274,6 +274,16 @@
       font-weight: 600;
       cursor: pointer;
       user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip img.mini-ico {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      border-radius: 3px;
     }
 
     .chip.active {
@@ -337,6 +347,11 @@
       background: rgba(163, 113, 247, 0.1);
     }
 
+    .alert.blue {
+      border-color: rgba(88, 166, 255, 0.55);
+      background: rgba(88, 166, 255, 0.1);
+    }
+
     /* Collection Items */
     .item-list {
       display: grid;
@@ -359,24 +374,35 @@
     }
 
     .item-thumb {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
       flex-shrink: 0;
       overflow: hidden;
+      padding: 4px;
     }
 
     .item-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+    }
+
+    .item-thumb svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--muted);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.7;
     }
 
     .item-body {
@@ -390,6 +416,7 @@
       margin-bottom: 3px;
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 6px;
     }
 
@@ -431,6 +458,15 @@
       color: var(--green);
     }
 
+    .inline-ico {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      vertical-align: middle;
+      margin-right: 5px;
+      border-radius: 4px;
+    }
+
     /* Farm Grid */
     .farm-grid-wrap {
       overflow-x: auto;
@@ -445,8 +481,8 @@
     }
 
     .farm-cell {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -459,6 +495,13 @@
       text-align: center;
       line-height: 1.05;
       padding: 2px;
+      overflow: hidden;
+    }
+
+    .farm-cell img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
     }
 
     .farm-cell.sprout {
@@ -546,6 +589,22 @@
       margin-bottom: 6px;
     }
 
+    .neighbor-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .neighbor-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
     /* Tables */
     .table-wrap {
       overflow-x: auto;
@@ -596,13 +655,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .nav-btn.active { color: var(--blue); }
 
     .toast {
@@ -654,6 +722,13 @@
   <main>
     <!-- ABA 1: COLEÇÃO (OMNIDEX + MUSEU) -->
     <section id="tab-collection" class="tab-view active">
+      <div id="seedBanner" class="alert blue" style="display:none;">
+        <div class="row" style="justify-content:space-between;">
+          <span>Conecte-se e toque em <strong>Baixar ícones do jogo</strong> para carregar o catálogo completo e os ícones oficiais do Miracle Parade (<code>cdn.miracleparade.com</code>) para uso 100% offline.</span>
+          <button id="btnSyncBanner" class="btn sm primary" type="button">Baixar ícones do jogo</button>
+        </div>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-box">
           <div id="statCollection" class="stat-val">0/0</div>
@@ -687,7 +762,7 @@
             <option value="fish">Peixes (Museu)</option>
             <option value="bugs">Insetos (Museu)</option>
             <option value="beach-creatures">Achados Costeiros (Museu)</option>
-            <option value="crops">Cultivos</option>
+            <option value="crops">Cultivos e Coleta</option>
             <option value="recipes">Receitas</option>
             <option value="furniture">Móveis</option>
           </select>
@@ -756,7 +831,7 @@
       <div class="card">
         <div class="card-title"><span>Offline, Sincronização &amp; Backup</span></div>
         <div class="muted" style="margin-bottom:10px;">
-          Fonte de dados: API aberta Miracle Parade (<code>api.miracleparade.com/v1</code>, licença PolyForm Noncommercial 1.0.0). Todas as imagens são salvas em cache local no Service Worker.
+          Fonte de dados e ícones do jogo: API aberta Miracle Parade (<code>api.miracleparade.com/v1</code> e <code>cdn.miracleparade.com</code>, licença PolyForm Noncommercial 1.0.0). Todas as imagens baixadas ficam salvas em cache local no Service Worker.
         </div>
         <div class="row">
           <button id="btnSyncPlanet" class="btn primary" type="button">Sincronizar &amp; Cache</button>
@@ -764,7 +839,7 @@
           <button id="btnImport" class="btn purple" type="button">Importar Backup (.json)</button>
           <input id="importFile" type="file" accept="application/json,.json" style="display:none;" />
         </div>
-        <div id="lastSyncInfo" class="muted" style="margin-top:8px;">Ainda não sincronizado com a API (usando catálogo offline embutido).</div>
+        <div id="lastSyncInfo" class="muted" style="margin-top:8px;">Ainda não sincronizado com a API.</div>
       </div>
     </section>
 
@@ -857,11 +932,26 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Navegação principal">
-    <button class="nav-btn active" data-tab="collection" type="button"><span class="ico">📖</span><span>Coleção</span></button>
-    <button class="nav-btn" data-tab="planet" type="button"><span class="ico">🪐</span><span>Planeta</span></button>
-    <button class="nav-btn" data-tab="farm" type="button"><span class="ico">🌱</span><span>Fazenda</span></button>
-    <button class="nav-btn" data-tab="flowers" type="button"><span class="ico">🌸</span><span>Flores</span></button>
-    <button class="nav-btn" data-tab="money" type="button"><span class="ico">💰</span><span>Dindin</span></button>
+    <button class="nav-btn active" data-tab="collection" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Coleção</span>
+    </button>
+    <button class="nav-btn" data-tab="planet" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-20 12 12)"/></svg>
+      <span>Planeta</span>
+    </button>
+    <button class="nav-btn" data-tab="farm" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10C12 6 8 3 4 3c0 4 3 7 8 7z"/><path d="M12 14c0-4 4-7 8-7 0 4-3 7-8 7z"/></svg>
+      <span>Fazenda</span>
+    </button>
+    <button class="nav-btn" data-tab="flowers" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2a3 3 0 0 1 3 3c0 2-3 4-3 4s-3-2-3-4a3 3 0 0 1 3-3z"/><path d="M12 22a3 3 0 0 1-3-3c0-2 3-4 3-4s3 2 3 4a3 3 0 0 1-3 3z"/><path d="M2 12a3 3 0 0 1 3-3c2 0 4 3 4 3s-2 3-4 3a3 3 0 0 1-3-3z"/><path d="M22 12a3 3 0 0 1-3 3c-2 0-4-3-4-3s2-3 4-3a3 3 0 0 1 3 3z"/></svg>
+      <span>Flores</span>
+    </button>
+    <button class="nav-btn" data-tab="money" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 5a2.5 2.5 0 0 1-5 0"/><path d="M12 6v12"/></svg>
+      <span>Dindin</span>
+    </button>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -871,16 +961,8 @@
       'use strict';
 
       const API_BASE = 'https://api.miracleparade.com/v1';
-      const API_ENDPOINTS = [
-        { path: '/fish', category: 'fish' },
-        { path: '/bugs', category: 'bugs' },
-        { path: '/beach-creatures', category: 'beach-creatures' },
-        { path: '/creatures', category: 'beach-creatures' },
-        { path: '/crops', category: 'crops' },
-        { path: '/recipes', category: 'recipes' },
-        { path: '/furniture', category: 'furniture' },
-        { path: '/items', category: 'items' }
-      ];
+      const CDN_BASE = 'https://cdn.miracleparade.com';
+      const API_KINDS = ['critter', 'crop', 'forage', 'recipe', 'furniture', 'neighbor'];
 
       const DONATABLE_CATEGORIES = new Set(['fish', 'bugs', 'beach-creatures', 'creatures']);
 
@@ -1097,56 +1179,40 @@
         }
       };
 
-      // Catálogo inicial offline embutido (atualizado automaticamente pela API quando online)
+      // Placeholder SVG minimalista caso o usuário ainda não tenha sincronizado ou o item não possua ícone na API
+      function categorySvg(cat) {
+        if (cat === 'fish') {
+          return '<svg viewBox="0 0 24 24"><path d="M6.5 12c3.5-5 9.5-5 13 0-3.5 5-9.5 5-13 0z"/><path d="M6.5 12L3 9v6l3.5-3z"/><circle cx="15.5" cy="11.5" r="0.8"/></svg>';
+        }
+        if (cat === 'bugs') {
+          return '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 8V6m6 2V6M4 11h4m8 0h4M5 16l3-1m8 0l3 1"/></svg>';
+        }
+        if (cat === 'beach-creatures' || cat === 'creatures') {
+          return '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0-8 8c0 3 2 6 8 8 6-2 8-5 8-8a8 8 0 0 0-8-8z"/><path d="M12 4v16M7 7l5 13M17 7l-5 13"/></svg>';
+        }
+        if (cat === 'crops') {
+          return '<svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M12 10C12 6 8 4 5 4c0 4 3 6 7 6z"/><path d="M12 13c0-4 4-6 7-6 0 4-3 6-7 6z"/></svg>';
+        }
+        if (cat === 'recipes') {
+          return '<svg viewBox="0 0 24 24"><path d="M4 12h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2z"/><path d="M9 7c0-1 1-2 1-3M14 7c0-1 1-2 1-3"/></svg>';
+        }
+        if (cat === 'furniture') {
+          return '<svg viewBox="0 0 24 24"><path d="M6 12h12v5H6z"/><path d="M8 12V7h8v5M7 17v3M17 17v3"/></svg>';
+        }
+        return '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>';
+      }
+
+      // Catálogo inicial offline (substituído automaticamente pelo catálogo real + ícones do jogo ao sincronizar)
       const FALLBACK_ITEMS = [
-        // Peixes
-        { id: 'fish_carpa_dourada', name: 'Carpa Dourada', category: 'fish', icon: '🐟', location: 'Praia / Lagoa', time: '06:00-18:00', weather: 'Qualquer', lucaReq: 1, skillReq: { fishing: 1 }, sellPrice: 18 },
-        { id: 'fish_sardinha_prata', name: 'Sardinha Prateada', category: 'fish', icon: '🐟', location: 'Praia', time: '00:00-24:00', weather: 'Qualquer', lucaReq: 1, skillReq: { fishing: 1 }, sellPrice: 12 },
-        { id: 'fish_truta_prados', name: 'Truta dos Prados', category: 'fish', icon: '🐠', location: 'Prados', time: '06:00-20:00', weather: 'Qualquer', lucaReq: 4, skillReq: { fishing: 2 }, sellPrice: 28 },
-        { id: 'fish_peixe_chuva', name: 'Peixe-Gota Azul', category: 'fish', icon: '🐡', location: 'Praia', time: '00:00-24:00', weather: 'Chuva', lucaReq: 5, skillReq: { fishing: 3 }, sellPrice: 45 },
-        { id: 'fish_salmao_montanha', name: 'Salmão da Montanha', category: 'fish', icon: '🐟', location: 'Montanha', time: '05:00-19:00', weather: 'Qualquer', lucaReq: 13, skillReq: { fishing: 5 }, sellPrice: 68 },
-        { id: 'fish_estelar', name: 'Peixe-Cometa', category: 'fish', icon: '✨', location: 'Praia', time: '19:00-05:00', weather: 'Chuva de Meteoros', lucaReq: 23, skillReq: { fishing: 7 }, sellPrice: 140 },
-
-        // Insetos
-        { id: 'bug_borboleta_branca', name: 'Borboleta Branca', category: 'bugs', icon: '🦋', location: 'Praia / Planície', time: '06:00-18:00', weather: 'Sol', lucaReq: 1, skillReq: { bugCatching: 1 }, sellPrice: 10 },
-        { id: 'bug_joaninha_rubi', name: 'Joaninha Rubi', category: 'bugs', icon: '🐞', location: 'Prados', time: '07:00-17:00', weather: 'Qualquer', lucaReq: 4, skillReq: { bugCatching: 2 }, sellPrice: 22 },
-        { id: 'bug_vagalume_lua', name: 'Vagalume Lunar', category: 'bugs', icon: '🪲', location: 'Prados', time: '19:00-05:00', weather: 'Qualquer', lucaReq: 4, skillReq: { bugCatching: 2 }, sellPrice: 34 },
-        { id: 'bug_besouro_chifre', name: 'Besouro-Rinoceronte', category: 'bugs', icon: '🪲', location: 'Montanha', time: '18:00-06:00', weather: 'Qualquer', lucaReq: 13, skillReq: { bugCatching: 4 }, sellPrice: 75 },
-        { id: 'bug_mariposa_meteoro', name: 'Mariposa Estelar', category: 'bugs', icon: '🦋', location: 'Montanha', time: '20:00-04:00', weather: 'Chuva de Meteoros', lucaReq: 23, skillReq: { bugCatching: 6 }, sellPrice: 125 },
-
-        // Achados Costeiros
-        { id: 'beach_concha_perola', name: 'Concha Perolada', category: 'beach-creatures', icon: '🐚', location: 'Praia', time: '00:00-24:00', weather: 'Qualquer', lucaReq: 1, skillReq: { beachcombing: 1 }, sellPrice: 15 },
-        { id: 'beach_caranguejo_areia', name: 'Caranguejo-da-Areia', category: 'beach-creatures', icon: '🦀', location: 'Praia', time: '06:00-22:00', weather: 'Qualquer', lucaReq: 1, skillReq: { beachcombing: 1 }, sellPrice: 20 },
-        { id: 'beach_estrela_mar', name: 'Estrela-do-Mar Coral', category: 'beach-creatures', icon: '⭐', location: 'Praia', time: '18:00-06:00', weather: 'Qualquer', lucaReq: 2, skillReq: { beachcombing: 2 }, sellPrice: 32 },
-        { id: 'beach_lagosta_real', name: 'Lagosta Real', category: 'beach-creatures', icon: '🦞', location: 'Praia', time: '19:00-05:00', weather: 'Chuva', lucaReq: 5, skillReq: { beachcombing: 4 }, sellPrice: 85 },
-
-        // Cultivos
-        { id: 'crop_tomate', name: 'Tomate', short: 'TOM', color: '#ef4444', category: 'crops', icon: '🍅', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 2, sellPrice: 24, plumpPrice: 50, strangePrice: 50, dreamcrownPrice: 300 },
-        { id: 'crop_trigo', name: 'Trigo', short: 'TRI', color: '#eab308', category: 'crops', icon: '🌾', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 4, sellPrice: 26, plumpPrice: 54, strangePrice: 58, dreamcrownPrice: 310 },
-        { id: 'crop_cenoura', name: 'Cenoura', short: 'CEN', color: '#f97316', category: 'crops', icon: '🥕', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 3, sellPrice: 22, plumpPrice: 46, strangePrice: 48, dreamcrownPrice: 280 },
-        { id: 'crop_arroz', name: 'Arroz', short: 'ARR', color: '#d1d5db', category: 'crops', icon: '🍚', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 4, sellPrice: 28, plumpPrice: 58, strangePrice: 60, dreamcrownPrice: 320 },
-        { id: 'crop_nabo', name: 'Nabo', short: 'NAB', color: '#a3e635', category: 'crops', icon: '🥬', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 3, sellPrice: 20, plumpPrice: 42, strangePrice: 44, dreamcrownPrice: 260 },
-        { id: 'crop_morango', name: 'Morango', short: 'MOR', color: '#f43f5e', category: 'crops', icon: '🍓', lucaReq: 4, skillReq: { farming: 2 }, seedCost: 8, sellPrice: 44, plumpPrice: 92, strangePrice: 96, dreamcrownPrice: 480 },
-        { id: 'crop_milho', name: 'Milho Dourado', short: 'MIL', color: '#facc15', category: 'crops', icon: '🌽', lucaReq: 4, skillReq: { farming: 2 }, seedCost: 6, sellPrice: 36, plumpPrice: 76, strangePrice: 80, dreamcrownPrice: 420 },
-        { id: 'crop_abobora', name: 'Abóbora', short: 'ABO', color: '#ea580c', category: 'crops', icon: '🎃', lucaReq: 8, skillReq: { farming: 3 }, seedCost: 12, sellPrice: 70, plumpPrice: 145, strangePrice: 155, dreamcrownPrice: 720 },
-        { id: 'crop_melao', name: 'Melão Doce', short: 'MEL', color: '#34d399', category: 'crops', icon: '🍈', lucaReq: 11, skillReq: { farming: 4 }, seedCost: 14, sellPrice: 80, plumpPrice: 168, strangePrice: 176, dreamcrownPrice: 820 },
-        { id: 'crop_carambola', name: 'Carambola Estelar', short: 'CAR', color: '#c084fc', category: 'crops', icon: '⭐', lucaReq: 16, skillReq: { farming: 6 }, seedCost: 18, sellPrice: 112, plumpPrice: 235, strangePrice: 250, dreamcrownPrice: 1150 },
-
-        // Receitas
-        { id: 'rec_sopa_cogumelo', name: 'Sopa de Cogumelos', category: 'recipes', icon: '🍲', lucaReq: 1, skillReq: { cooking: 1 }, ingredientCost: 4, sellPrice: 12, ingredients: '2x Cogumelo' },
-        { id: 'rec_bolo_trigo', name: 'Bolo de Trigo Assado', category: 'recipes', icon: '🍞', lucaReq: 1, skillReq: { cooking: 1 }, ingredientCost: 10, sellPrice: 28, ingredients: 'Trigo + Fruta' },
-        { id: 'rec_caldo_peixe', name: 'Caldo de Cogumelo e Peixe', category: 'recipes', icon: '🥣', lucaReq: 1, skillReq: { cooking: 2 }, ingredientCost: 14, sellPrice: 36, ingredients: 'Cogumelo + Peixe' },
-        { id: 'rec_pizza_jardim', name: 'Pizza Fresca do Jardim', category: 'recipes', icon: '🍕', lucaReq: 4, skillReq: { cooking: 3 }, ingredientCost: 26, sellPrice: 68, ingredients: 'Trigo + Tomate + Vegetal' },
-        { id: 'rec_torta_morango', name: 'Torta de Morango', category: 'recipes', icon: '🍰', lucaReq: 4, skillReq: { cooking: 4 }, ingredientCost: 34, sellPrice: 92, ingredients: 'Morango + Trigo' },
-        { id: 'rec_prato_marisco', name: 'Travessa de Frutos do Mar', category: 'recipes', icon: '🦞', lucaReq: 13, skillReq: { cooking: 8 }, ingredientCost: 95, sellPrice: 220, ingredients: 'Lagosta + Cogumelo + Caranguejo + Concha' },
-
-        // Móveis
-        { id: 'furn_vaso_margarida', name: 'Vaso de Margarida', category: 'furniture', icon: '🪴', lucaReq: 1, skillReq: { crafting: 1 }, sellPrice: 18 },
-        { id: 'furn_banco_madeira', name: 'Banco de Jardim Rústico', category: 'furniture', icon: '🪑', lucaReq: 2, skillReq: { crafting: 2 }, sellPrice: 35 },
-        { id: 'furn_lanterna_lunar', name: 'Lanterna Ciclo-Lunar', category: 'furniture', icon: '🏮', lucaReq: 8, skillReq: { crafting: 4 }, sellPrice: 72 }
+        { id: 'seed_crop_tomate', isSeed: true, name: 'Tomate', short: 'TOM', color: '#ef4444', category: 'crops', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 2, sellPrice: 24, plumpPrice: 50, strangePrice: 50, dreamcrownPrice: 300 },
+        { id: 'seed_crop_trigo', isSeed: true, name: 'Trigo', short: 'TRI', color: '#eab308', category: 'crops', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 4, sellPrice: 26, plumpPrice: 54, strangePrice: 58, dreamcrownPrice: 310 },
+        { id: 'seed_crop_cenoura', isSeed: true, name: 'Cenoura', short: 'CEN', color: '#f97316', category: 'crops', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 3, sellPrice: 22, plumpPrice: 46, strangePrice: 48, dreamcrownPrice: 280 },
+        { id: 'seed_crop_arroz', isSeed: true, name: 'Arroz', short: 'ARR', color: '#d1d5db', category: 'crops', lucaReq: 1, skillReq: { farming: 1 }, seedCost: 4, sellPrice: 28, plumpPrice: 58, strangePrice: 60, dreamcrownPrice: 320 },
+        { id: 'seed_crop_morango', isSeed: true, name: 'Morango', short: 'MOR', color: '#f43f5e', category: 'crops', lucaReq: 4, skillReq: { farming: 2 }, seedCost: 8, sellPrice: 44, plumpPrice: 92, strangePrice: 96, dreamcrownPrice: 480 },
+        { id: 'seed_rec_sopa', isSeed: true, name: 'Sopa de Cogumelos', category: 'recipes', lucaReq: 1, skillReq: { cooking: 1 }, ingredientCost: 4, sellPrice: 12, ingredients: '2x Cogumelo' },
+        { id: 'seed_rec_caldo', isSeed: true, name: 'Caldo de Cogumelo e Peixe', category: 'recipes', lucaReq: 1, skillReq: { cooking: 2 }, ingredientCost: 14, sellPrice: 36, ingredients: 'Cogumelo + Peixe' }
       ];
 
-      // Estado padrão do perfil
       const DEFAULT_PROFILE = {
         serverOffset: -5,
         planet: 'hexia',
@@ -1173,9 +1239,10 @@
 
       let db = null;
       let profile = structuredClone(DEFAULT_PROFILE);
-      let progressMap = {}; // { [itemId]: { collection: bool, museum: bool } }
+      let progressMap = {};
       let catalogItems = [];
-      let selectedSeeds = new Set(['crop_tomate', 'crop_cenoura']);
+      let neighborAvatars = {}; // { [nameLower]: imageUrl }
+      let selectedSeeds = new Set();
       let activeFlowerSpecies = 'daisy';
 
       // === IndexedDB ('PetitPlanetOfflineDB' com stores 'kv' e 'items') ===
@@ -1222,11 +1289,12 @@
         });
       }
 
-      function putItemsBulk(items) {
+      function replaceItemsBulk(items) {
         return new Promise((resolve) => {
           if (!db) return resolve();
           const tx = db.transaction('items', 'readwrite');
           const store = tx.objectStore('items');
+          store.clear();
           for (const item of items) {
             store.put(item);
           }
@@ -1235,7 +1303,169 @@
         });
       }
 
-      // === Regra Matemática de Lotes da Árvore Luca (Corrigida) ===
+      // === Helpers de Extração da API Miracle Parade ===
+      function unwrapFact(val) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          if ('value' in val) return val.value;
+          if ('override' in val && val.override != null) return val.override;
+          if ('game' in val) return val.game;
+        }
+        return val;
+      }
+
+      function extractName(raw) {
+        const n = raw.name || raw.title || raw.label;
+        if (typeof n === 'string' && n.trim()) return n.trim();
+        if (n && typeof n === 'object') {
+          return (
+            n['pt-BR'] || n['pt-br'] || n.pt || n.por ||
+            n.eng || n.en || n.jpn ||
+            Object.values(n).find((v) => typeof v === 'string' && v.trim()) ||
+            raw.slug || raw.id || 'Item'
+          );
+        }
+        return raw.slug || raw.id || 'Item';
+      }
+
+      function resolveCdnUrl(val) {
+        const u = unwrapFact(val);
+        if (typeof u !== 'string') return '';
+        const trimmed = u.trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (trimmed.startsWith('//')) return `https:${trimmed}`;
+        if (trimmed.startsWith('/')) return `${CDN_BASE}${trimmed}`;
+        if (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(trimmed)) {
+          return `${CDN_BASE}/${trimmed}`;
+        }
+        return '';
+      }
+
+      function extractImageUrl(raw) {
+        const directKeys = ['iconUrl', 'icon_url', 'icon', 'imageUrl', 'image_url', 'image', 'thumbnail', 'thumb', 'sprite', 'portrait', 'avatar', 'art'];
+        for (const k of directKeys) {
+          if (raw[k]) {
+            const url = resolveCdnUrl(raw[k]);
+            if (url) return url;
+          }
+        }
+        const nestedKeys = ['media', 'assets', 'images', 'icons'];
+        for (const nk of nestedKeys) {
+          const obj = raw[nk];
+          if (obj && typeof obj === 'object') {
+            for (const k of directKeys) {
+              if (obj[k]) {
+                const url = resolveCdnUrl(obj[k]);
+                if (url) return url;
+              }
+            }
+            for (const v of Object.values(obj)) {
+              const url = resolveCdnUrl(v);
+              if (url) return url;
+            }
+          }
+        }
+        return '';
+      }
+
+      function mapMiracleCategory(raw, kindHint) {
+        const kind = String(raw.kind || kindHint || '').toLowerCase();
+        const cat = String(unwrapFact(raw.category) || unwrapFact(raw.subCategory) || unwrapFact(raw.type) || '').toLowerCase();
+
+        if (kind === 'neighbor') return 'neighbor';
+        if (kind === 'crop' || kind === 'forage' || cat.includes('crop') || cat.includes('plant')) return 'crops';
+        if (kind === 'recipe' || cat.includes('dish') || cat.includes('recipe') || cat.includes('cook')) return 'recipes';
+        if (kind === 'furniture' || cat.includes('furniture') || cat.includes('decor')) return 'furniture';
+
+        if (kind === 'critter' || cat.includes('fish') || cat.includes('aquatic') || cat.includes('bug') || cat.includes('insect') || cat.includes('shore') || cat.includes('beach')) {
+          if (cat.includes('fish') || cat.includes('aquatic')) return 'fish';
+          if (cat.includes('bug') || cat.includes('insect') || cat.includes('land')) return 'bugs';
+          if (cat.includes('shore') || cat.includes('beach') || cat.includes('intertidal') || cat.includes('shell') || cat.includes('crab')) return 'beach-creatures';
+          return 'fish';
+        }
+        return 'items';
+      }
+
+      function formatTimeField(raw) {
+        const t = unwrapFact(raw.time) ?? unwrapFact(raw.hours) ?? unwrapFact(raw.schedule) ?? unwrapFact(raw.activeHours);
+        if (!t) return '';
+        if (typeof t === 'string') return t;
+        if (Array.isArray(t)) return t.join(', ');
+        if (typeof t === 'object') {
+          if (t.start != null && t.end != null) return `${t.start}-${t.end}`;
+          return Object.values(t).filter(Boolean).join(', ');
+        }
+        return '';
+      }
+
+      function formatLocationField(raw) {
+        const loc = unwrapFact(raw.location) ?? unwrapFact(raw.habitat) ?? unwrapFact(raw.area) ?? unwrapFact(raw.biomes);
+        if (!loc) return '';
+        if (typeof loc === 'string') return loc;
+        if (Array.isArray(loc)) {
+          return loc.map((x) => (typeof x === 'string' ? x : extractName(x))).filter(Boolean).join(', ');
+        }
+        if (typeof loc === 'object') return extractName(loc);
+        return '';
+      }
+
+      function normalizeMiracleEntry(raw, kindHint) {
+        const id = String(raw.id || raw.slug || `${kindHint}_${Math.random().toString(36).slice(2, 9)}`);
+        const name = extractName(raw);
+        const category = mapMiracleCategory(raw, kindHint);
+        const image = extractImageUrl(raw);
+
+        const sellPrice = Number(unwrapFact(raw.sellPrice) ?? unwrapFact(raw.sell_price) ?? unwrapFact(raw.price) ?? 0) || 0;
+        const seedCost = Number(unwrapFact(raw.seedCost) ?? unwrapFact(raw.buyPrice) ?? unwrapFact(raw.shopPrice) ?? 0) || 0;
+        const ingredientCost = Number(unwrapFact(raw.ingredientCost) ?? unwrapFact(raw.cost) ?? 0) || 0;
+
+        const skillReq = {};
+        const cookingLvl = Number(unwrapFact(raw.cookingLevel) ?? unwrapFact(raw.chefLevel) ?? 0);
+        const farmingLvl = Number(unwrapFact(raw.farmingLevel) ?? 0);
+        const craftingLvl = Number(unwrapFact(raw.craftingLevel) ?? 0);
+        const fishingLvl = Number(unwrapFact(raw.fishingLevel) ?? 0);
+        if (cookingLvl > 0) skillReq.cooking = cookingLvl;
+        if (farmingLvl > 0) skillReq.farming = farmingLvl;
+        if (craftingLvl > 0) skillReq.crafting = craftingLvl;
+        if (fishingLvl > 0) skillReq.fishing = fishingLvl;
+
+        const lucaReq = Number(unwrapFact(raw.lucaLevel) ?? unwrapFact(raw.arborLevel) ?? unwrapFact(raw.lucaReq) ?? 1) || 1;
+        const weatherVal = unwrapFact(raw.weather);
+        const weather = Array.isArray(weatherVal) ? weatherVal.join(', ') : String(weatherVal || '');
+
+        let ingredients = '';
+        const ing = unwrapFact(raw.ingredients) ?? unwrapFact(raw.materials);
+        if (Array.isArray(ing)) {
+          ingredients = ing
+            .map((i) => (typeof i === 'string' ? i : `${i.count || i.qty || i.amount ? `${i.count || i.qty || i.amount}x ` : ''}${extractName(i)}`))
+            .join(' + ');
+        } else if (typeof ing === 'string') {
+          ingredients = ing;
+        }
+
+        return {
+          id,
+          slug: raw.slug || '',
+          name,
+          short: name.replace(/[^a-zA-ZÀ-ÿ0-9]/g, '').slice(0, 3).toUpperCase() || 'ITM',
+          category,
+          image,
+          location: formatLocationField(raw),
+          time: formatTimeField(raw),
+          weather,
+          lucaReq,
+          skillReq,
+          seedCost,
+          ingredientCost,
+          sellPrice,
+          plumpPrice: Number(unwrapFact(raw.plumpPrice) ?? (sellPrice ? Math.round(sellPrice * 2.1) : 0)) || 0,
+          strangePrice: Number(unwrapFact(raw.strangePrice) ?? (sellPrice ? Math.round(sellPrice * 2.2) : 0)) || 0,
+          dreamcrownPrice: Number(unwrapFact(raw.dreamcrownPrice) ?? (sellPrice ? Math.round(sellPrice * 10) : 0)) || 0,
+          ingredients
+        };
+      }
+
+      // === Regra Matemática de Lotes da Árvore Luca ===
       function getMaxPlotsByLuca(lvl) {
         const level = Math.max(1, Math.min(40, Number(lvl) || 1));
         if (level === 1) return 20;
@@ -1270,6 +1500,14 @@
         if (!item.time) return true;
         const t = String(item.time).trim().toLowerCase();
         if (t.includes('dia todo') || t.includes('all day') || t === '00:00-24:00') return true;
+        if (t.includes('daytime') || t.includes('dia')) {
+          const h = serverNow.getHours();
+          return h >= 6 && h < 18;
+        }
+        if (t.includes('night') || t.includes('noite')) {
+          const h = serverNow.getHours();
+          return h >= 18 || h < 6;
+        }
         const match = t.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
         if (!match) return true;
         const startMin = Number(match[1]) * 60 + Number(match[2]);
@@ -1278,7 +1516,6 @@
         if (startMin <= endMin) {
           return curMin >= startMin && curMin < endMin;
         }
-        // Intervalo que cruza a meia-noite (ex: 19:00-05:00)
         return curMin >= startMin || curMin < endMin;
       }
 
@@ -1301,14 +1538,10 @@
 
         if (field === 'museum') {
           next.museum = !cur.museum;
-          if (next.museum) {
-            next.collection = true;
-          }
+          if (next.museum) next.collection = true;
         } else if (field === 'collection') {
           next.collection = !cur.collection;
-          if (!next.collection) {
-            next.museum = false;
-          }
+          if (!next.collection) next.museum = false;
         }
 
         progressMap[itemId] = next;
@@ -1316,64 +1549,13 @@
         renderCollection();
       }
 
-      // === Toast ===
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-      }
-
-      // === Sincronização com API Miracle Parade + Pré-Cache de Imagens ===
-      function normalizeApiItem(raw, fallbackCategory) {
-        const id = String(raw.id || raw.slug || `${fallbackCategory}_${raw.name || Math.random()}`);
-        const cat = String(raw.category || fallbackCategory).toLowerCase();
-        const skillReq = {};
-        if (raw.skillReq && typeof raw.skillReq === 'object') {
-          Object.assign(skillReq, raw.skillReq);
-        } else if (raw.cookingLevel) {
-          skillReq.cooking = Number(raw.cookingLevel);
-        } else if (raw.farmingLevel) {
-          skillReq.farming = Number(raw.farmingLevel);
-        } else if (raw.craftingLevel) {
-          skillReq.crafting = Number(raw.craftingLevel);
-        } else if (raw.fishingLevel) {
-          skillReq.fishing = Number(raw.fishingLevel);
-        }
-
-        return {
-          id,
-          name: raw.name_pt || raw.name || raw.title || id,
-          category: cat,
-          image: raw.image || raw.iconUrl || raw.thumbnail || raw.sprite || '',
-          icon: raw.emoji || categoryEmoji(cat),
-          location: raw.location || raw.habitat || raw.area || '',
-          time: raw.time || raw.hours || raw.schedule || '',
-          weather: raw.weather || '',
-          lucaReq: Number(raw.lucaReq || raw.lucaLevel || raw.arborLevel || 1),
-          skillReq,
-          seedCost: Number(raw.seedCost || raw.buyPrice || 0),
-          ingredientCost: Number(raw.ingredientCost || 0),
-          sellPrice: Number(raw.sellPrice || raw.price || raw.dough || 0),
-          plumpPrice: Number(raw.plumpPrice || (raw.sellPrice ? Math.round(raw.sellPrice * 2.1) : 0)),
-          strangePrice: Number(raw.strangePrice || (raw.sellPrice ? Math.round(raw.sellPrice * 2.2) : 0)),
-          dreamcrownPrice: Number(raw.dreamcrownPrice || (raw.sellPrice ? Math.round(raw.sellPrice * 10) : 0)),
-          ingredients: Array.isArray(raw.ingredients)
-            ? raw.ingredients.map((i) => (typeof i === 'string' ? i : i.name)).join(' + ')
-            : (raw.ingredients || '')
-        };
-      }
-
-      function categoryEmoji(cat) {
-        if (cat === 'fish') return '🐟';
-        if (cat === 'bugs') return '🦋';
-        if (cat === 'beach-creatures' || cat === 'creatures') return '🐚';
-        if (cat === 'crops') return '🌱';
-        if (cat === 'recipes') return '🍲';
-        if (cat === 'furniture') return '🪑';
-        return '📦';
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
       function setSyncProgress(visible, label, pct) {
@@ -1387,67 +1569,130 @@
         }
       }
 
+      // === Sincronização com a API Oficial Miracle Parade (/v1/export + fallback /v1/{kind}) ===
+      async function fetchJsonWithTimeout(url, timeoutMs = 12000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal, credentials: 'omit' });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function collectEntriesFromExport(payload) {
+        const list = [];
+        if (!payload) return list;
+        if (Array.isArray(payload)) return payload.map((r) => ({ raw: r, kind: r.kind || '' }));
+
+        const root = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+        if (Array.isArray(root.entries)) {
+          return root.entries.map((r) => ({ raw: r, kind: r.kind || '' }));
+        }
+        if (Array.isArray(root.items)) {
+          return root.items.map((r) => ({ raw: r, kind: r.kind || '' }));
+        }
+        for (const [k, v] of Object.entries(root)) {
+          if (Array.isArray(v)) {
+            const singular = k.replace(/s$/, '');
+            for (const r of v) {
+              if (r && typeof r === 'object') {
+                list.push({ raw: r, kind: r.kind || singular });
+              }
+            }
+          }
+        }
+        return list;
+      }
+
       async function syncWithApi(silent = false) {
         if (!navigator.onLine) {
-          if (!silent) showToast('Sem internet — operando 100% offline com o cache local.');
+          if (!silent) showToast('Sem internet — usando os dados e ícones já salvos em cache.');
           return;
         }
 
-        setSyncProgress(true, 'Consultando API Miracle Parade...', 10);
-        const fetched = [];
-        let okEndpoints = 0;
+        setSyncProgress(true, 'Baixando catálogo oficial da API Miracle Parade...', 12);
 
-        for (let i = 0; i < API_ENDPOINTS.length; i++) {
-          const ep = API_ENDPOINTS[i];
-          try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 7000);
-            const res = await fetch(`${API_BASE}${ep.path}?lang=pt`, { signal: controller.signal });
-            clearTimeout(timer);
-            if (res.ok) {
-              const json = await res.json();
-              const arr = Array.isArray(json) ? json : (json.data || json.items || json.results || []);
-              if (Array.isArray(arr) && arr.length > 0) {
-                okEndpoints += 1;
-                for (const raw of arr) {
-                  fetched.push(normalizeApiItem(raw, ep.category));
-                }
-              }
-            }
-          } catch (_) {
-            // Mantém resiliência offline caso algum endpoint não responda
-          }
-          setSyncProgress(true, `Sincronizando endpoints (${i + 1}/${API_ENDPOINTS.length})...`, 10 + ((i + 1) / API_ENDPOINTS.length) * 45);
+        let rawPairs = [];
+        // 1) Tenta o endpoint único /v1/export (todos os itens de uma vez)
+        const exportPayload = await fetchJsonWithTimeout(`${API_BASE}/export`, 15000);
+        if (exportPayload) {
+          rawPairs = collectEntriesFromExport(exportPayload);
         }
 
-        if (fetched.length > 0) {
-          const mergedMap = new Map(catalogItems.map((it) => [it.id, it]));
-          for (const it of fetched) {
-            mergedMap.set(it.id, { ...(mergedMap.get(it.id) || {}), ...it });
+        // 2) Fallback: consulta cada kind oficial (/v1/critter, /v1/crop, /v1/forage, /v1/recipe, /v1/furniture, /v1/neighbor)
+        if (rawPairs.length === 0) {
+          for (let i = 0; i < API_KINDS.length; i++) {
+            const kind = API_KINDS[i];
+            setSyncProgress(true, `Baixando ${kind} (${i + 1}/${API_KINDS.length})...`, 15 + ((i + 1) / API_KINDS.length) * 35);
+            let offset = 0;
+            const limit = 250;
+            for (let page = 0; page < 8; page++) {
+              const json = await fetchJsonWithTimeout(`${API_BASE}/${kind}?limit=${limit}&offset=${offset}`, 10000);
+              if (!json) break;
+              const arr = Array.isArray(json) ? json : (json.items || json.data || json.results || json.entries || []);
+              if (!Array.isArray(arr) || arr.length === 0) break;
+              for (const r of arr) rawPairs.push({ raw: r, kind });
+              if (arr.length < limit) break;
+              offset += limit;
+            }
           }
-          catalogItems = Array.from(mergedMap.values());
-          await putItemsBulk(catalogItems);
+        }
+
+        const nextItems = [];
+        const nextNeighborAvatars = { ...neighborAvatars };
+        const seenIds = new Set();
+
+        for (const { raw, kind } of rawPairs) {
+          const norm = normalizeMiracleEntry(raw, kind);
+          if (norm.category === 'neighbor') {
+            if (norm.image) nextNeighborAvatars[norm.name.toLowerCase()] = norm.image;
+            continue;
+          }
+          if (norm.category === 'items' && !norm.sellPrice && !norm.image) continue;
+          if (!seenIds.has(norm.id)) {
+            seenIds.add(norm.id);
+            nextItems.push(norm);
+          }
+        }
+
+        if (nextItems.length > 0) {
+          catalogItems = nextItems;
+          neighborAvatars = nextNeighborAvatars;
+          await replaceItemsBulk(catalogItems);
+          await kvSet('neighborAvatars', neighborAvatars);
           profile.lastSync = new Date().toISOString();
           await kvSet('profile', profile);
           renderAll();
-        }
 
-        // Pré-cache obrigatório de todas as imagens no Service Worker
-        const imageUrls = catalogItems.map((it) => it.image).filter((u) => typeof u === 'string' && u.startsWith('http'));
-        if (imageUrls.length > 0 && navigator.serviceWorker && navigator.serviceWorker.controller) {
-          setSyncProgress(true, `Baixando ${imageUrls.length} imagens para cache offline...`, 60);
-          navigator.serviceWorker.controller.postMessage({
-            type: 'CACHE_IMAGE_URLS',
-            urls: imageUrls
-          });
+          // Pré-cache obrigatório de TODOS os ícones reais do jogo no Service Worker
+          const imageUrls = Array.from(new Set([
+            ...catalogItems.map((it) => it.image),
+            ...Object.values(neighborAvatars)
+          ].filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u))));
+
+          if (imageUrls.length > 0 && navigator.serviceWorker && navigator.serviceWorker.controller) {
+            setSyncProgress(true, `Salvando ${imageUrls.length} ícones do jogo para uso offline...`, 55);
+            navigator.serviceWorker.controller.postMessage({
+              type: 'CACHE_IMAGE_URLS',
+              urls: imageUrls
+            });
+          } else {
+            setSyncProgress(true, `${nextItems.length} itens carregados!`, 100);
+            setTimeout(() => setSyncProgress(false), 1800);
+          }
+
+          if (!silent) showToast(`Sincronizado: ${nextItems.length} itens e ${imageUrls.length} ícones do jogo!`);
         } else {
-          setSyncProgress(true, okEndpoints > 0 ? 'Dados atualizados e prontos offline!' : 'Catálogo offline local ativo (API indisponível no momento).', 100);
-          setTimeout(() => setSyncProgress(false), 1800);
+          setSyncProgress(true, 'API indisponível no momento — catálogo local mantido.', 100);
+          setTimeout(() => setSyncProgress(false), 2000);
+          if (!silent) showToast('Não foi possível acessar api.miracleparade.com agora. Tente novamente em instantes.');
         }
 
-        if (!silent) {
-          showToast(okEndpoints > 0 ? `Sincronizado (${fetched.length} itens da API).` : 'API indisponível agora — catálogo offline mantido.');
-        }
         updateLastSyncInfo();
       }
 
@@ -1468,7 +1713,17 @@
       }
 
       // === Renderização: Coleção ===
+      function renderThumbHtml(item) {
+        if (item.image) {
+          return `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.parentElement.innerHTML=this.dataset.fb;" data-fb="${escapeHtml(categorySvg(item.category))}" />`;
+        }
+        return categorySvg(item.category);
+      }
+
       function renderCollection() {
+        const isStillSeed = catalogItems.length > 0 && catalogItems.every((it) => it.isSeed);
+        document.getElementById('seedBanner').style.display = isStillSeed ? 'block' : 'none';
+
         const search = document.getElementById('searchInput').value.trim().toLowerCase();
         const mode = document.getElementById('filterMode').value;
         const cat = document.getElementById('categoryFilter').value;
@@ -1518,25 +1773,28 @@
           return;
         }
 
-        container.innerHTML = filtered.map((item) => {
+        // Limita renderização inicial a 150 cards por vez para manter fluidez em Android com pouca RAM
+        const visibleItems = filtered.slice(0, 150);
+        const overflowNotice = filtered.length > 150
+          ? `<div class="card muted" style="grid-column:1/-1;">Mostrando os primeiros 150 de ${filtered.length} itens. Use a busca ou o filtro de categoria para refinar.</div>`
+          : '';
+
+        container.innerHTML = visibleItems.map((item) => {
           const p = progressMap[item.id] || { collection: false, museum: false };
           const donatable = DONATABLE_CATEGORIES.has(item.category);
           const isDone = donatable ? (p.collection && p.museum) : p.collection;
           const nowOk = isAvailableNow(item, serverNow);
-          const thumbHtml = item.image
-            ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove();" />`
-            : `<span>${item.icon || categoryEmoji(item.category)}</span>`;
 
           const metaBits = [];
-          if (item.location) metaBits.push(`📍 ${escapeHtml(item.location)}`);
-          if (item.time) metaBits.push(`🕒 ${escapeHtml(item.time)}${nowOk ? ' (Agora)' : ''}`);
-          if (item.weather && item.weather !== 'Qualquer') metaBits.push(`🌧️ ${escapeHtml(item.weather)}`);
-          if (item.sellPrice) metaBits.push(`💰 ${item.sellPrice} Dough`);
-          if (item.lucaReq > 1) metaBits.push(`🌳 Luca Nv.${item.lucaReq}`);
+          if (item.location) metaBits.push(escapeHtml(item.location));
+          if (item.time) metaBits.push(`${escapeHtml(item.time)}${nowOk ? ' (Agora)' : ''}`);
+          if (item.weather && item.weather !== 'Qualquer') metaBits.push(escapeHtml(item.weather));
+          if (item.sellPrice) metaBits.push(`${item.sellPrice} Dough`);
+          if (item.lucaReq > 1) metaBits.push(`Luca Nv.${item.lucaReq}`);
 
           return `
             <article class="item-card ${isDone ? 'done' : ''}">
-              <div class="item-thumb">${thumbHtml}</div>
+              <div class="item-thumb">${renderThumbHtml(item)}</div>
               <div class="item-body">
                 <div class="item-name">
                   <span>${escapeHtml(item.name)}</span>
@@ -1549,14 +1807,14 @@
                   </button>
                   ${donatable ? `
                     <button class="toggle-btn ${p.museum ? 'on-mus' : ''}" data-act="museum" data-id="${escapeHtml(item.id)}" type="button">
-                      ${p.museum ? '🏛️ Museu' : '+ Museu'}
+                      ${p.museum ? '✓ Museu' : '+ Museu'}
                     </button>
                   ` : ''}
                 </div>
               </div>
             </article>
           `;
-        }).join('');
+        }).join('') + overflowNotice;
       }
 
       // === Renderização: Meu Planeta ===
@@ -1576,10 +1834,9 @@
           { lbl: 'Chuva de Meteoros (Nv. 23)', ok: profile.lucaLevel >= 23 }
         ];
         document.getElementById('lucaUnlocks').innerHTML = unlocks
-          .map((u) => `<span class="badge ${u.ok ? 'green' : ''}">${u.ok ? '✓ ' : '🔒 '}${u.lbl}</span>`)
+          .map((u) => `<span class="badge ${u.ok ? 'green' : ''}">${u.ok ? '✓ ' : ''}${u.lbl}</span>`)
           .join('');
 
-        // Skills
         document.getElementById('skillsGrid').innerHTML = SKILLS_META.map((s) => {
           const val = Number((profile.skills && profile.skills[s.key]) || 1);
           return `
@@ -1590,12 +1847,13 @@
           `;
         }).join('');
 
-        // Neighbors
         let unlockedNeighbors = 0;
         const chipsHtml = NEIGHBORS_META.map((n) => {
           const st = (profile.neighbors && profile.neighbors[n.id]) || { unlocked: false, level: 1 };
           if (st.unlocked) unlockedNeighbors += 1;
-          return `<button type="button" class="chip purple ${st.unlocked ? 'active' : ''}" data-neighbor="${n.id}">${n.id}</button>`;
+          const avatar = neighborAvatars[n.id.toLowerCase()];
+          const imgHtml = avatar ? `<img class="mini-ico" src="${escapeHtml(avatar)}" alt="" />` : '';
+          return `<button type="button" class="chip purple ${st.unlocked ? 'active' : ''}" data-neighbor="${n.id}">${imgHtml}${n.id}</button>`;
         }).join('');
         document.getElementById('neighborsChips').innerHTML = chipsHtml;
         document.getElementById('neighborsCountBadge').textContent = `${unlockedNeighbors}/${NEIGHBORS_META.length}`;
@@ -1605,11 +1863,15 @@
           ? `<div class="muted">Nenhum vizinho marcado ainda.</div>`
           : activeList.map((n) => {
               const lvl = Number(profile.neighbors[n.id].level || 1);
+              const avatar = neighborAvatars[n.id.toLowerCase()];
               return `
                 <div class="neighbor-row">
-                  <div>
-                    <strong>${n.id}</strong>
-                    <div class="muted">Presentes: ${n.gift}</div>
+                  <div class="neighbor-head">
+                    ${avatar ? `<img class="neighbor-avatar" src="${escapeHtml(avatar)}" alt="${escapeHtml(n.id)}" />` : ''}
+                    <div>
+                      <strong>${n.id}</strong>
+                      <div class="muted">Presentes: ${n.gift}</div>
+                    </div>
                   </div>
                   <div class="row" style="gap:5px;flex-wrap:nowrap;">
                     <button type="button" class="btn sm" data-nstep="${n.id}" data-delta="-1">−</button>
@@ -1626,10 +1888,11 @@
       function updateLastSyncInfo() {
         const el = document.getElementById('lastSyncInfo');
         if (!profile.lastSync) {
-          el.textContent = 'Catálogo offline embutido ativo. Clique em "Sincronizar & Cache" quando estiver online.';
+          el.textContent = 'Ainda não sincronizado com a API Miracle Parade. Toque em "Sincronizar & Cache" com internet para baixar os ícones do jogo.';
         } else {
           const d = new Date(profile.lastSync);
-          el.textContent = `Última sincronização com a API: ${d.toLocaleString('pt-BR')}.`;
+          const withIcons = catalogItems.filter((it) => it.image).length;
+          el.textContent = `Última sincronização: ${d.toLocaleString('pt-BR')} (${catalogItems.length} itens, ${withIcons} com ícone do jogo).`;
         }
       }
 
@@ -1648,7 +1911,6 @@
         document.getElementById('farmPlotsBadge').textContent = `${available} lotes livres (de ${maxPlots})`;
 
         const crops = getUnlockedCrops();
-        // Garante ao menos uma semente selecionada dentre as desbloqueadas
         const validIds = new Set(crops.map((c) => c.id));
         for (const id of Array.from(selectedSeeds)) {
           if (!validIds.has(id)) selectedSeeds.delete(id);
@@ -1658,15 +1920,16 @@
           if (crops[1]) selectedSeeds.add(crops[1].id);
         }
 
-        document.getElementById('seedPickerChips').innerHTML = crops.map((c) => {
+        document.getElementById('seedPickerChips').innerHTML = crops.slice(0, 40).map((c) => {
           const active = selectedSeeds.has(c.id);
-          return `<button type="button" class="chip green ${active ? 'active' : ''}" data-seed="${escapeHtml(c.id)}">${c.icon || '🌱'} ${escapeHtml(c.name)}</button>`;
+          const ico = c.image ? `<img class="mini-ico" src="${escapeHtml(c.image)}" alt="" />` : '';
+          return `<button type="button" class="chip green ${active ? 'active' : ''}" data-seed="${escapeHtml(c.id)}">${ico}${escapeHtml(c.name)}</button>`;
         }).join('');
 
         const goal = document.getElementById('farmGoalSelect').value;
         const dcAlert = document.getElementById('dreamcrownAlert');
         if (goal === 'dreamcrown' && Number(profile.skills.farming || 1) < 6) {
-          dcAlert.innerHTML = `<div class="alert warn">⚠️ <strong>Cultivo Nv. ${profile.skills.farming}</strong>: Dreamcrown só desbloqueia no <strong>Cultivo Nv. 6</strong>. Você já pode visualizar o layout 2x3 abaixo para se planejar.</div>`;
+          dcAlert.innerHTML = `<div class="alert warn"><strong>Cultivo Nv. ${profile.skills.farming}:</strong> Dreamcrown só desbloqueia no <strong>Cultivo Nv. 6</strong>. Você já pode visualizar o layout 2x3 abaixo para se planejar.</div>`;
         } else {
           dcAlert.innerHTML = '';
         }
@@ -1693,7 +1956,6 @@
         const rows = Math.ceil(available / cols);
         const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
 
-        // Coloca espantalhos automaticamente (1 a cada 30 blocos úteis)
         const scarecrowSpots = new Set();
         if (useScarecrows && available >= 12) {
           const needed = Math.max(1, Math.ceil(available / 30));
@@ -1710,23 +1972,22 @@
         const seedColor = (idx) => crops[idx].color || seedPalette[idx % seedPalette.length];
 
         if (goal === 'dreamcrown') {
-          // Blocos 2x3: [Plump] + [Strange] + [Espaço vazio para Broto]
           const primary = crops[0];
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const linear = r * cols + c;
               if (linear >= available) continue;
               if (scarecrowSpots.has(`${r},${c}`)) {
-                grid[r][c] = { type: 'scarecrow', label: '🧹', sub: 'Esp.' };
+                grid[r][c] = { type: 'scarecrow', label: 'ESP', sub: '30x' };
                 continue;
               }
               const mod = c % 3;
               if (mod === 0) {
-                grid[r][c] = { type: 'crop', label: primary.short || primary.name.slice(0, 3).toUpperCase(), sub: 'Plump', color: '#3fb950' };
+                grid[r][c] = { type: 'crop', crop: primary, label: primary.short, sub: 'Plump', color: '#3fb950' };
               } else if (mod === 1) {
-                grid[r][c] = { type: 'crop', label: primary.short || primary.name.slice(0, 3).toUpperCase(), sub: 'Str.', color: '#58a6ff' };
+                grid[r][c] = { type: 'crop', crop: primary, label: primary.short, sub: 'Str.', color: '#58a6ff' };
               } else {
-                grid[r][c] = { type: 'sprout', label: '✨', sub: 'Broto' };
+                grid[r][c] = { type: 'sprout', label: '+', sub: 'Broto' };
               }
               usedPlots += 1;
             }
@@ -1737,7 +1998,7 @@
               const linear = r * cols + c;
               if (linear >= available) continue;
               if (scarecrowSpots.has(`${r},${c}`)) {
-                grid[r][c] = { type: 'scarecrow', label: '🧹', sub: 'Esp.' };
+                grid[r][c] = { type: 'scarecrow', label: 'ESP', sub: '30x' };
                 continue;
               }
 
@@ -1748,16 +2009,15 @@
 
               let idx = 0;
               if (modeHere === 'plump') {
-                // Agrupa blocos contínuos da mesma semente
                 idx = Math.min(crops.length - 1, Math.floor((linear / available) * crops.length));
               } else {
-                // Padrão xadrez alternado para maximizar vizinhos diferentes (Strange)
                 idx = (r + c) % crops.length;
               }
               const crop = crops[idx];
               grid[r][c] = {
                 type: 'crop',
-                label: crop.short || crop.name.slice(0, 3).toUpperCase(),
+                crop,
+                label: crop.short,
                 sub: modeHere === 'plump' ? 'Plump' : 'Str.',
                 color: seedColor(idx)
               };
@@ -1767,17 +2027,23 @@
         }
 
         const gridEl = document.getElementById('farmGrid');
-        gridEl.style.gridTemplateColumns = `repeat(${cols}, 38px)`;
+        gridEl.style.gridTemplateColumns = `repeat(${cols}, 40px)`;
         gridEl.innerHTML = grid.flat().map((cell) => {
           if (!cell) return `<div class="farm-cell empty"></div>`;
-          if (cell.type === 'scarecrow') return `<div class="farm-cell scarecrow" title="Espantalho (alcance 30 blocos)">${cell.label}<span>${cell.sub}</span></div>`;
-          if (cell.type === 'sprout') return `<div class="farm-cell sprout" title="Espaço vazio para broto Dreamcrown">${cell.label}<span>${cell.sub}</span></div>`;
-          return `<div class="farm-cell" style="border-color:${cell.color};background:${cell.color}22;color:#e6edf3;" title="${cell.label} (${cell.sub})"><span>${cell.label}</span><span style="font-size:8px;opacity:0.85;">${cell.sub}</span></div>`;
+          if (cell.type === 'scarecrow') return `<div class="farm-cell scarecrow" title="Espantalho (alcance 30 blocos)"><span>${cell.label}</span><span style="font-size:8px;">${cell.sub}</span></div>`;
+          if (cell.type === 'sprout') return `<div class="farm-cell sprout" title="Espaço vazio para broto Dreamcrown"><span>${cell.label}</span><span style="font-size:8px;">${cell.sub}</span></div>`;
+          const inner = cell.crop && cell.crop.image
+            ? `<img src="${escapeHtml(cell.crop.image)}" alt="${escapeHtml(cell.label)}" /><span style="font-size:8px;opacity:0.9;">${cell.sub}</span>`
+            : `<span>${escapeHtml(cell.label)}</span><span style="font-size:8px;opacity:0.85;">${cell.sub}</span>`;
+          return `<div class="farm-cell" style="border-color:${cell.color};background:${cell.color}22;color:#e6edf3;" title="${escapeHtml(cell.crop ? cell.crop.name : cell.label)} (${cell.sub})">${inner}</div>`;
         }).join('');
 
-        const legendBits = crops.map((c, i) => `<span class="badge" style="border-color:${seedColor(i)};color:#e6edf3;">${c.icon || '🌱'} ${escapeHtml(c.name)} (${c.short || c.name.slice(0, 3).toUpperCase()})</span>`);
-        if (goal === 'dreamcrown') legendBits.push(`<span class="badge purple">✨ Broto Dreamcrown</span>`);
-        if (scarecrowSpots.size > 0) legendBits.push(`<span class="badge gold">🧹 Espantalho (${scarecrowSpots.size}x)</span>`);
+        const legendBits = crops.map((c, i) => {
+          const ico = c.image ? `<img class="mini-ico" src="${escapeHtml(c.image)}" alt="" style="vertical-align:middle;margin-right:4px;" />` : '';
+          return `<span class="badge" style="border-color:${seedColor(i)};color:#e6edf3;">${ico}${escapeHtml(c.name)}</span>`;
+        });
+        if (goal === 'dreamcrown') legendBits.push(`<span class="badge purple">+ Broto Dreamcrown</span>`);
+        if (scarecrowSpots.size > 0) legendBits.push(`<span class="badge gold">Espantalho (${scarecrowSpots.size}x)</span>`);
         document.getElementById('farmLegend').innerHTML = legendBits.join('');
 
         const goalNames = {
@@ -1818,7 +2084,7 @@
           const hex = COLOR_HEX[col] || '#8b949e';
           return `
             <button type="button" class="chip ${active ? 'active' : ''}" data-fcolor="${escapeHtml(col)}">
-              <span class="swatch" style="background:${hex};vertical-align:middle;margin:0 5px 0 0;"></span>${escapeHtml(col)}
+              <span class="swatch" style="background:${hex};margin:0;"></span>${escapeHtml(col)}
             </button>
           `;
         }).join('');
@@ -1865,13 +2131,12 @@
         const hex2 = COLOR_HEX[combo.p2] || '#a371f7';
         const sameColor = combo.p1 === combo.p2;
 
-        // Canteiro 5x5 em padrão xadrez com espaços vazios marcados para nascimento do híbrido
         const tiles = [];
         for (let r = 0; r < 5; r++) {
           for (let c = 0; c < 5; c++) {
             const isPlant = (r + c) % 2 === 0;
             if (!isPlant) {
-              tiles.push(`<div class="flower-tile sprout"><span>✨</span><span>Broto</span></div>`);
+              tiles.push(`<div class="flower-tile sprout"><span>+</span><span>Broto</span></div>`);
             } else {
               const useFirst = sameColor ? true : (r % 2 === 0);
               const colorName = useFirst ? combo.p1 : combo.p2;
@@ -1907,34 +2172,37 @@
         const bargainOpen = hour >= 12 && hour < 19;
 
         const recipes = catalogItems
-          .filter((it) => it.category === 'recipes' && isItemUnlocked(it))
+          .filter((it) => it.category === 'recipes' && isItemUnlocked(it) && it.sellPrice > 0)
           .map((r) => ({
             ...r,
             netProfit: Number(r.sellPrice || 0) - Number(r.ingredientCost || 0)
           }))
-          .sort((a, b) => b.netProfit - a.netProfit);
+          .sort((a, b) => b.netProfit - a.netProfit)
+          .slice(0, 30);
 
         const crops = getUnlockedCrops()
-          .sort((a, b) => Number(b.strangePrice || 0) - Number(a.strangePrice || 0));
+          .filter((c) => c.sellPrice > 0)
+          .sort((a, b) => Number(b.strangePrice || 0) - Number(a.strangePrice || 0))
+          .slice(0, 30);
 
         const container = document.getElementById('moneyTipsContainer');
         container.innerHTML = `
           <div class="alert green">
-            <strong>🍄 Alerta de Cogumelos Nativos (Lucro 10×) — Planeta ${profile.planet.toUpperCase()}</strong><br />
+            <strong>Alerta de Cogumelos Nativos (Lucro 10×) — Planeta ${profile.planet.toUpperCase()}</strong><br />
             Seu cogumelo nativo é o <strong>${nativeMushroom}</strong>. No seu planeta ele vale <strong>2 Dough</strong>, mas vendido no planeta de outro jogador (${otherPlanet}) rende <strong>20 Dough cada (10× mais)</strong>!
           </div>
 
           <div class="alert ${bargainOpen ? 'purple' : 'warn'}">
-            <strong>🤝 Janela de Pechincha Diária (12:00 às 19:00) — ${bargainOpen ? 'ABERTA AGORA!' : 'Fechada no momento'}</strong><br />
+            <strong>Janela de Pechincha Diária (12:00 às 19:00) — ${bargainOpen ? 'ABERTA AGORA!' : 'Fechada no momento'}</strong><br />
             Guarde seu item mais valioso do dia (peixe raro, prato de Culinária ou cultivo Strange/Dreamcrown) para dobrar o valor na negociação. O Mercado Verde do Glenn também rotaciona às <strong>12:00</strong> e <strong>20:00</strong> (horário do servidor).
           </div>
 
           <div class="card">
             <div class="card-title">
-              <span>🍳 Melhores Receitas Desbloqueadas</span>
+              <span>Melhores Receitas Desbloqueadas</span>
               <span class="badge blue">Culinária Nv. ${profile.skills.cooking}</span>
             </div>
-            ${recipes.length === 0 ? `<div class="muted">Nenhuma receita desbloqueada no catálogo atual.</div>` : `
+            ${recipes.length === 0 ? `<div class="muted">Nenhuma receita desbloqueada com preço cadastrado.</div>` : `
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -1948,7 +2216,11 @@
                   <tbody>
                     ${recipes.map((r) => `
                       <tr>
-                        <td><strong>${r.icon || '🍲'} ${escapeHtml(r.name)}</strong><div class="muted">${escapeHtml(r.ingredients || '')}</div></td>
+                        <td>
+                          ${r.image ? `<img class="inline-ico" src="${escapeHtml(r.image)}" alt="" />` : ''}
+                          <strong>${escapeHtml(r.name)}</strong>
+                          ${r.ingredients ? `<div class="muted">${escapeHtml(r.ingredients)}</div>` : ''}
+                        </td>
                         <td class="num">${r.ingredientCost || 0}</td>
                         <td class="num">${r.sellPrice || 0}</td>
                         <td class="num" style="color:var(--green);font-weight:700;">+${r.netProfit}</td>
@@ -1962,7 +2234,7 @@
 
           <div class="card">
             <div class="card-title">
-              <span>🌱 Cultivos Mais Lucrativos Desbloqueados</span>
+              <span>Cultivos Mais Lucrativos Desbloqueados</span>
               <span class="badge green">Cultivo Nv. ${profile.skills.farming}</span>
             </div>
             <div class="table-wrap">
@@ -1979,7 +2251,10 @@
                 <tbody>
                   ${crops.map((c) => `
                     <tr>
-                      <td><strong>${c.icon || '🌱'} ${escapeHtml(c.name)}</strong></td>
+                      <td>
+                        ${c.image ? `<img class="inline-ico" src="${escapeHtml(c.image)}" alt="" />` : ''}
+                        <strong>${escapeHtml(c.name)}</strong>
+                      </td>
                       <td class="num">${c.sellPrice || 0}</td>
                       <td class="num" style="color:var(--green);">${c.plumpPrice || 0}</td>
                       <td class="num" style="color:var(--blue);">${c.strangePrice || 0}</td>
@@ -1997,7 +2272,7 @@
       function exportBackup() {
         const payload = {
           app: 'PetitPlanetGuiaOffline',
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           profile,
           progress: progressMap
@@ -2058,7 +2333,6 @@
 
       // === Eventos ===
       function bindEvents() {
-        // Tabs
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const target = btn.dataset.tab;
@@ -2069,11 +2343,10 @@
           });
         });
 
-        // Sync buttons
         document.getElementById('btnSyncTop').addEventListener('click', () => syncWithApi(false));
         document.getElementById('btnSyncPlanet').addEventListener('click', () => syncWithApi(false));
+        document.getElementById('btnSyncBanner').addEventListener('click', () => syncWithApi(false));
 
-        // Collection filters & toggles
         document.getElementById('searchInput').addEventListener('input', renderCollection);
         document.getElementById('filterMode').addEventListener('change', renderCollection);
         document.getElementById('categoryFilter').addEventListener('change', renderCollection);
@@ -2083,7 +2356,6 @@
           toggleItemProgress(btn.dataset.id, btn.dataset.act);
         });
 
-        // Planet controls
         document.getElementById('serverSelect').addEventListener('change', async (e) => {
           profile.serverOffset = Number(e.target.value);
           await kvSet('profile', profile);
@@ -2138,7 +2410,6 @@
           renderPlanet();
         });
 
-        // Backup
         document.getElementById('btnExport').addEventListener('click', exportBackup);
         document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
         document.getElementById('importFile').addEventListener('change', (e) => {
@@ -2148,7 +2419,6 @@
           }
         });
 
-        // Farm controls
         document.getElementById('flowerReserveInput').addEventListener('change', async (e) => {
           profile.flowerReserve = Math.max(0, Number(e.target.value) || 0);
           await kvSet('profile', profile);
@@ -2165,7 +2435,6 @@
         });
         document.getElementById('btnGenFarm').addEventListener('click', generateFarmLayout);
 
-        // Flowers
         document.getElementById('flowerSpeciesSelect').addEventListener('change', (e) => {
           activeFlowerSpecies = e.target.value;
           document.getElementById('flowerBedCard').style.display = 'none';
@@ -2194,7 +2463,6 @@
           if (combo) drawFlowerBed(combo);
         });
 
-        // Online/Offline & Service Worker messages
         window.addEventListener('online', () => {
           updateHeaderClock();
           showToast('Conexão restaurada! Você pode sincronizar agora.');
@@ -2209,9 +2477,9 @@
             const d = event.data || {};
             if (d.type === 'CACHE_PROGRESS') {
               const pct = d.total > 0 ? 55 + (d.done / d.total) * 45 : 100;
-              setSyncProgress(true, `Cache de imagens: ${d.done}/${d.total} (${d.cached} salvas)`, pct);
+              setSyncProgress(true, `Cache de ícones do jogo: ${d.done}/${d.total} (${d.cached} salvos)`, pct);
               if (d.finished) {
-                setTimeout(() => setSyncProgress(false), 1600);
+                setTimeout(() => setSyncProgress(false), 1800);
               }
             }
           });
@@ -2236,12 +2504,16 @@
           if (savedProgress && typeof savedProgress === 'object') {
             progressMap = savedProgress;
           }
+          const savedAvatars = await kvGet('neighborAvatars');
+          if (savedAvatars && typeof savedAvatars === 'object') {
+            neighborAvatars = savedAvatars;
+          }
           const storedItems = await getAllStoredItems();
           if (storedItems.length > 0) {
             catalogItems = storedItems;
           } else {
             catalogItems = FALLBACK_ITEMS;
-            await putItemsBulk(FALLBACK_ITEMS);
+            await replaceItemsBulk(FALLBACK_ITEMS);
           }
         } catch (_) {
           catalogItems = FALLBACK_ITEMS;
@@ -2255,7 +2527,7 @@
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
 
-        // Atualização silenciosa em segundo plano quando online
+        // Sincroniza automaticamente ao abrir online para baixar o catálogo e os ícones reais do jogo
         if (navigator.onLine) {
           syncWithApi(true);
         }
